@@ -8,8 +8,8 @@
 <title>Expenses</title>
 <meta name="theme-color" content="#e6e9ec">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="app-icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="app-icon-180.png">
 <style>
 :root{--desk:#e6e9ec;--paper:#fff;--ink:#1b2024;--dim:#5d676f;--line:#c9d0d5;--accent:#2440c4;--on:#fff;--bad:#b3261e;--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#f2a600;--c4:#ee7fac;--c5:#008a17;--c6:#6a4ce2;--c7:#ec4647;--c8:#98a2aa;color-scheme:light}
 :root[data-dark]{--desk:#14171a;--paper:#1f2428;--ink:#eef1f3;--dim:#9ba6ae;--line:#3b444b;--accent:#9db0ff;--on:#101640;--bad:#ff9d94;--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#d28e05;--c4:#e24d8b;--c5:#0aac23;--c6:#9887ef;--c7:#eb6263;--c8:#77828a;color-scheme:dark}
@@ -21,9 +21,11 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 button:active{opacity:.6}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num,#amt{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
-#folders{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:3px 14px;scrollbar-width:none}
-#folders button{flex:none;height:44px;padding:0 14px;color:var(--dim)}
-#folders [aria-pressed=true]{background:var(--ink);color:var(--desk);font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:3px 14px;scrollbar-width:none}
+.chips button{flex:none;height:44px;padding:0 14px;color:var(--dim)}
+#fold{margin-bottom:6px}
+#fold button{background:var(--desk)}
+.chips [aria-pressed=true],#fold [aria-pressed=true]{background:var(--ink);color:var(--desk);font-weight:600}
 .nav{display:flex;align-items:center;height:48px}
 .nav h1{font-size:17px;font-weight:600;flex:1;text-align:center}
 .nav button{width:44px;height:44px;font-size:22px}
@@ -31,9 +33,9 @@ button:active{opacity:.6}
 .seg{display:flex;background:var(--desk);border-radius:10px;padding:3px}
 .seg button{flex:1;height:38px;font-size:14px;color:var(--dim)}
 .seg [aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600}
-#period,#theme{background:var(--paper)}
+#period,#theme,#lang{background:var(--paper)}
 #period{margin-bottom:10px}
-#period [aria-pressed=true],#theme [aria-pressed=true]{background:var(--desk)}
+#period [aria-pressed=true],#theme [aria-pressed=true],#lang [aria-pressed=true]{background:var(--desk)}
 .slip{background:var(--paper);padding:22px 18px;border-radius:4px}
 .big{font-size:38px;font-weight:600;letter-spacing:-.04em;line-height:1.15;overflow-wrap:anywhere}
 .sub{color:var(--dim);font-size:14px;margin-top:4px}
@@ -59,6 +61,15 @@ h2{font-size:14px;font-weight:600;color:var(--dim);display:flex;justify-content:
 .row span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row small{color:var(--dim);font-size:14px}
 .row small.under{display:block;white-space:normal;line-height:1.3}
+.swipe{position:relative;overflow:hidden}
+.swipe+.swipe,.swipe+.row,.row+.swipe{border-top:1px solid var(--line)}
+.swipe .row{position:relative;touch-action:pan-y;transition:transform .18s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.swipe .row:active{opacity:1}
+.swipe .gone{position:absolute;right:0;top:0;bottom:0;width:96px;border-radius:0;background:#c62f26;color:#fff;font-weight:600;visibility:hidden}
+.swipe.open .gone,.swipe.drag .gone{visibility:visible}
+.swipe.open .row{transform:translateX(-96px)}
+.swipe.drag .row{transition:none}
+@media(prefers-reduced-motion:reduce){.swipe .row{transition:none}}
 .row.new{color:var(--accent);font-weight:600}
 .empty,#tip{color:var(--dim);text-align:center;padding:36px 20px}
 #tip{font-size:14px;padding:20px}
@@ -70,11 +81,13 @@ h2{font-size:14px;font-weight:600;color:var(--dim);display:flex;justify-content:
 #add{flex:0 0 60px;height:48px;font-size:28px;line-height:1;border-radius:14px;margin-left:6px}
 .main{background:var(--accent);color:var(--on);font-weight:600}
 dialog{border:0;padding:16px;background:var(--paper);color:var(--ink);width:min(452px,calc(100% - 20px));border-radius:16px;margin:calc(env(safe-area-inset-top) + 10px) auto auto;max-height:calc(var(--vh,100dvh) - env(safe-area-inset-top) - 20px);overflow:auto}
+dialog:focus{outline:none}
 dialog::backdrop{background:#0008}
 .top{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 4px;min-height:44px}
 .top button{min-width:64px;min-height:44px;color:var(--accent)}
 .top .main{color:var(--on)}
 .bad{color:var(--bad)}
+#amt:focus::placeholder{color:transparent}
 #amt{width:100%;font-size:38px;text-align:center;height:58px;border-bottom:2px dashed var(--line);border-radius:0;outline-offset:-2px}
 .err{color:var(--bad);font-size:14px;text-align:center;min-height:20px;margin:4px 0}
 .two{display:flex;gap:8px;margin-bottom:8px}
@@ -99,31 +112,31 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 </style>
 </head>
 <body>
-<div id="folders" role="group" aria-label="Folder"></div>
+<div id="folders" class="chips" role="group" data-l="Folder"></div>
 
 <main id="home">
   <div class="nav">
-    <button id="prev" aria-label="Earlier">‹</button>
+    <button id="prev" data-l="Earlier">‹</button>
     <h1 id="title"></h1>
-    <button id="next" aria-label="Later">›</button>
+    <button id="next" data-l="Later">›</button>
   </div>
-  <div id="period" class="seg" role="group" aria-label="Period"></div>
+  <div id="period" class="seg" role="group" data-l="Period"></div>
   <section class="slip">
     <div id="total" class="num big"></div>
     <div id="cmp" class="sub"></div>
     <div id="charts">
-      <div id="chart" class="seg" role="group" aria-label="Chart type"></div>
+      <div id="chart" class="seg" role="group" data-l="Chart type"></div>
       <div id="plot"></div>
-      <button id="receipt" class="wide plain" style="margin-top:20px">🧾 Print a receipt (PDF)</button>
+      <button id="receipt" class="wide plain" style="margin-top:20px" data-t>🧾 Print a receipt (PDF)</button>
     </div>
   </section>
-  <ul id="says" aria-label="Comments on your spending"></ul>
+  <ul id="says" data-l="Comments on your spending"></ul>
   <div id="list"></div>
-  <p id="tip" hidden>To install: tap Share, then “Add to Home Screen”. Do this before adding expenses, because the installed app keeps its own separate list.</p>
+  <p id="tip" data-t hidden>To install: tap Share, then “Add to Home Screen”. Do this before adding expenses, because the installed app keeps its own separate list.</p>
 </main>
 
 <main id="fixed" hidden>
-  <div class="nav"><h1>Fixed costs</h1></div>
+  <div class="nav"><h1 data-t>Fixed costs</h1></div>
   <section class="slip">
     <div id="perMonth" class="num big"></div>
     <div id="perYear" class="sub"></div>
@@ -132,60 +145,119 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 </main>
 
 <main id="settings" hidden>
-  <div class="nav"><h1>Settings</h1></div>
-  <h2>Categories</h2><div id="catRows"></div>
-  <h2>Folders</h2><div id="folderRows"></div>
-  <h2>Appearance</h2><div id="theme" class="seg" role="group" aria-label="Appearance"></div>
-  <h2><label for="cur">Currency</label></h2><select id="cur"></select>
-  <h2>Your data</h2>
-  <button id="export" class="wide plain" style="margin-top:0">Back up everything</button>
-  <button id="import" class="wide plain">Restore a backup</button>
-  <button id="csv" class="wide plain">Export for Excel or Numbers</button>
+  <div class="nav"><h1 data-t>Settings</h1></div>
+  <h2 data-t>Categories</h2><div id="catRows"></div>
+  <h2 data-t>Folders</h2><div id="folderRows"></div>
+  <p data-t>To delete one, swipe it left or hold it.</p>
+  <h2 data-t>Language</h2><div id="lang" class="seg" role="group" data-l="Language"></div>
+  <h2 data-t>Appearance</h2><div id="theme" class="seg" role="group" data-l="Appearance"></div>
+  <h2><label for="cur" data-t>Currency</label></h2><select id="cur"></select>
+  <h2 data-t>Your data</h2>
+  <button id="export" class="wide plain" style="margin-top:0" data-t>Back up everything</button>
+  <button id="import" class="wide plain" data-t>Restore a backup</button>
+  <button id="csv" class="wide plain" data-t>Export for Excel or Numbers</button>
   <input id="file" type="file" accept=".json,application/json" hidden>
-  <p>Your expenses are stored only on this phone. Save a backup now and then: if you delete the app, they go with it.</p>
+  <p data-t>Your expenses are stored only on this phone. Save a backup now and then: if you delete the app, they go with it.</p>
 </main>
 
-<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
-<div id="dock"><div><nav id="tabs" aria-label="Main"></nav><button id="add" class="main">+</button></div></div>
+<div id="toast" role="status" hidden><span></span><button data-t>Undo</button></div>
+<div id="dock"><div><nav id="tabs" data-l="Main"></nav><button id="add" class="main">+</button></div></div>
 
-<dialog id="sheet" aria-labelledby="sheetTitle">
-  <div class="top"><button id="cancel">Cancel</button><strong id="sheetTitle"></strong><button id="save" class="main">Save</button></div>
-  <input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount" aria-describedby="err">
+<dialog id="sheet" tabindex="-1" aria-labelledby="sheetTitle">
+  <div class="top"><button id="cancel" data-t>Cancel</button><strong id="sheetTitle"></strong><button id="save" class="main" data-t>Save</button></div>
+  <input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" data-l="Amount" aria-describedby="err">
   <div id="err" class="err" role="alert"></div>
-  <div class="two">
+  <div id="noteRow" class="two">
     <input id="note" class="field" maxlength="80" autocomplete="off">
-    <select id="every" aria-label="Renews"><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select>
+    <select id="every" data-l="Renews"><option value="week" data-t>Weekly</option><option value="month" data-t>Monthly</option><option value="year" data-t>Yearly</option></select>
   </div>
   <div id="dateLab" class="lab"></div>
-  <div class="two">
-    <input id="date" class="field" type="date" aria-labelledby="dateLab">
-    <select id="fold" aria-label="Folder"></select>
-  </div>
+  <div id="dateRow" class="two"><input id="date" class="field" type="date" data-l="Date"></div>
+  <div id="foldLab" class="lab" data-t>Goes to folder</div>
+  <div id="fold" class="chips" role="group" aria-labelledby="foldLab"></div>
   <div id="hint" class="lab"></div>
   <div id="pick" role="group" aria-labelledby="hint"></div>
-  <button id="del" class="wide bad">Delete</button>
+  <button id="del" class="wide bad" data-t>Delete</button>
 </dialog>
 
-<dialog id="edit" aria-labelledby="editTitle">
-  <div class="top"><button id="editCancel">Cancel</button><strong id="editTitle"></strong><button id="editSave" class="main">Save</button></div>
+<dialog id="edit" tabindex="-1" aria-labelledby="editTitle">
+  <div class="top"><button id="editCancel" data-t>Cancel</button><strong id="editTitle"></strong><button id="editSave" class="main" data-t>Save</button></div>
   <div class="two">
-    <input id="icon" class="field" style="flex:0 0 60px;text-align:center;font-size:23px;padding:0" aria-label="Emoji" autocomplete="off">
-    <input id="name" class="field" placeholder="Name" aria-label="Name" maxlength="24" autocomplete="off" aria-describedby="editErr">
+    <input id="icon" class="field" style="flex:0 0 60px;text-align:center;font-size:23px;padding:0" data-l="Emoji" autocomplete="off">
+    <input id="name" class="field" data-p="Name" data-l="Name" maxlength="24" autocomplete="off" aria-describedby="editErr">
   </div>
   <div id="editErr" class="err" role="alert"></div>
-  <div class="lab">Pick an emoji, or type any other in the small box</div>
+  <div class="lab" data-t>Pick an emoji, or type any other in the small box</div>
   <div id="emojis"></div>
-  <button id="editDel" class="wide bad">Delete</button>
+  <button id="editDel" class="wide bad" data-t>Delete</button>
 </dialog>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const KEY = 'expenses2', OLD = 'expenses';
-const PERIODS = {week:'Week', month:'Month'}, CHARTS = {bars:'Bars', pie:'Pie', days:'Daily', trend:'Trend'}, THEMES = {auto:'Same as iPhone', light:'Light', dark:'Dark'};
+const PERIODS = {week:'Week', month:'Month'}, CHARTS = {bars:'Bars', pie:'Pie', days:'Daily', trend:'Trend'}, LANGS = {auto:'Same as iPhone', en:'English', tr:'Türkçe'}, THEMES = {auto:'Same as iPhone', light:'Light', dark:'Dark'};
 const TABS = {home:'Spending', fixed:'Fixed costs', settings:'Settings'};
 const EVERY = {week:'Weekly', month:'Monthly', year:'Yearly'};
 const EMOJI = '🛒 🍔 ☕ 🍕 🍺 🍎 🍰 🚌 🚗 ⛽ 🚕 🚲 ✈️ 🏨 🏠 🛋️ 🔧 🧹 🧾 💡 💧 🔥 📱 📶 💻 📺 🎵 🎮 🎬 🎟️ 📚 🎓 ✏️ 🖨️ 🏫 💼 📈 🏦 💳 💰 🛍️ 👕 👟 💄 💇 💍 🎁 💊 🏥 🦷 👓 🏋️ ⚽ 🏊 🧘 🐶 🐱 👶 👪 ❤️ 🎉 🌱 🌍 🏖️ 📷 🎨 🎸 🚬 🍽️ 📦 ⭐ 🙂'.split(' ');
+
+// ---------- Language: the English text is the key, so anything untranslated still reads sensibly ----------
+const TR = {
+  'Expenses':'Harcamalar', 'Spending':'Harcama', 'Fixed costs':'Sabit gider', 'Settings':'Ayarlar', 'Week':'Hafta', 'Month':'Ay',
+  'Bars':'Çubuk', 'Pie':'Pasta', 'Daily':'Günlük', 'Trend':'Trend', 'Same as iPhone':'iPhone gibi', 'Light':'Açık', 'Dark':'Koyu',
+  'Weekly':'Haftalık', 'Monthly':'Aylık', 'Yearly':'Yıllık', 'All':'Tümü', '+ New':'+ Yeni', 'New':'Yeni', 'Edit':'Düzenle',
+  'Folder':'Klasör', 'Earlier':'Önceki', 'Later':'Sonraki', 'Period':'Dönem', 'Chart type':'Grafik türü', 'Comments on your spending':'Harcama yorumları',
+  'Appearance':'Görünüm', 'Language':'Dil', 'Main':'Ana menü', 'Amount':'Tutar', 'Renews':'Yenilenme', 'Emoji':'Emoji', 'Name':'Ad', 'Date':'Tarih', 'Note':'Not',
+  'Categories':'Kategoriler', 'Folders':'Klasörler', 'Currency':'Para birimi', 'Your data':'Verilerin', 'Undo':'Geri al', 'Cancel':'Vazgeç', 'Save':'Kaydet', 'Delete':'Sil', 'Category':'Kategori',
+  'To delete one, swipe it left or hold it.':'Silmek için sola kaydır veya basılı tut.',
+  'To install: tap Share, then “Add to Home Screen”. Do this before adding expenses, because the installed app keeps its own separate list.':'Yüklemek için Paylaş’a, sonra “Ana Ekrana Ekle”ye dokun. Bunu harcama eklemeden önce yap, çünkü yüklenen uygulama kendi listesini tutar.',
+  'Back up everything':'Her şeyi yedekle', 'Restore a backup':'Yedeği geri yükle', 'Export for Excel or Numbers':'Excel veya Numbers için dışa aktar',
+  'Your expenses are stored only on this phone. Save a backup now and then: if you delete the app, they go with it.':'Harcamaların yalnızca bu telefonda saklanır. Arada bir yedek al: uygulamayı silersen kayıtların da silinir.',
+  '🧾 Print a receipt (PDF)':'🧾 Fiş yazdır (PDF)', 'Pick an emoji, or type any other in the small box':'Bir emoji seç ya da küçük kutuya istediğini yaz',
+  'Goes to folder':'Hangi klasöre gitsin?', 'Add fixed cost':'Sabit gider ekle', 'Add expense':'Harcama ekle',
+  'New expense':'Yeni harcama', 'Edit expense':'Harcamayı düzenle', 'New fixed cost':'Yeni sabit gider', 'Edit fixed cost':'Sabit gideri düzenle',
+  'New category':'Yeni kategori', 'Edit category':'Kategoriyi düzenle', 'New folder':'Yeni klasör', 'Edit folder':'Klasörü düzenle', '+ New category':'+ Yeni kategori', '+ New folder':'+ Yeni klasör',
+  'Name, like Spotify':'Ad, örn. Spotify', 'Note (optional)':'Not (isteğe bağlı)', 'Next payment':'Sonraki ödeme', 'First payment. A past date fills in the payments since.':'İlk ödeme. Geçmiş bir tarih seçersen aradaki ödemeler de eklenir.', 'Tap a category to save':'Kaydetmek için kategoriye dokun',
+  'Enter an amount, like 12.50':'Bir tutar yaz, örn. 12,50', 'Give it a name.':'Bir ad yaz.', 'Pick a date.':'Bir tarih seç.', 'The next payment must be after today.':'Sonraki ödeme bugünden sonra olmalı.', 'Pick a date within the last five years.':'Son beş yıl içinden bir tarih seç.', 'You already have one with that name.':'Bu adda bir tane zaten var.',
+  'Stopped. Past payments stay.':'Durduruldu. Geçmiş ödemeler kalır.', 'Expense deleted':'Harcama silindi', '“{0}” deleted':'“{0}” silindi', '“{0}” deleted. Its expenses moved to {1}.':'“{0}” silindi. Harcamaları “{1}” kategorisine taşındı.',
+  'Delete “{0}” with its {1} expenses and {2} fixed costs?':'“{0}”, içindeki {1} harcama ve {2} sabit giderle birlikte silinsin mi?',
+  'That file is not a backup from this app':'Bu dosya bu uygulamanın yedeği değil', 'Replace everything here with this backup of {0} expenses?':'Buradaki her şey, {0} harcama içeren bu yedekle değiştirilsin mi?', 'Backup restored':'Yedek geri yüklendi',
+  'This phone refused to save. Make a backup in Settings, then free up some space.':'Telefon kaydetmedi. Ayarlar’dan yedek al, sonra biraz yer aç.',
+  'Spent this week':'Bu hafta harcanan', 'Spent this month':'Bu ay harcanan', 'Spent in total':'Toplam harcanan',
+  'this time last week':'geçen haftanın bu gününe göre', 'this time last month':'geçen ayın bu gününe göre', 'the week before':'bir önceki haftaya göre', 'the month before':'bir önceki aya göre',
+  '{0} more than {1}':'{1} {0} fazla', '{0} less than {1}':'{1} {0} az', 'Same as {0}':'{0} aynı',
+  'this week':'bu hafta', 'this month':'bu ay', 'that week':'o hafta', 'that month':'o ay', 'tomorrow':'yarın',
+  '{0} took {1} of your spending {3}: {2}.':'{3} en çok harcadığın kategori: {0}, {2} ({1}).', 'Everything you spent {0} went to {1}.':'{0} tüm harcaman tek kategoride: {1}.',
+  'Biggest change: {0}, {1} more than {2}.':'En büyük değişim: {0}, {2} {1} fazla.', 'Biggest change: {0}, {1} less than {2}.':'En büyük değişim: {0}, {2} {1} az.',
+  '{0} renews {1}: {2}.':'Yaklaşan ödeme: {0}, {1}, {2}.', 'At this pace, the month will end near {0}.':'Bu gidişle ay sonunda toplam yaklaşık {0} olacak.',
+  'Fixed costs were {0} of the total: {1}.':'Sabit giderlerin toplamdaki payı {0}: {1}.', 'Biggest single expense: {0}, {1}.':'En büyük tek harcama: {0}, {1}.',
+  'Today':'Bugün', 'fixed':'sabit', 'Nothing here yet. Tap + when you spend something.':'Henüz bir şey yok. Harcama yapınca + düğmesine dokun.',
+  'a month on average, or {0} a year':'aylık ortalama, yılda {0}', 'next {0}':'sıradaki {0}', 'Week of {0}':'{0} haftası', 'Everything else':'Geri kalanlar',
+  'Rent, phone, Spotify: tap + to enter each one once. The app then adds every payment to your spending on its due date.':'Kira, telefon, Spotify: + düğmesine dokunup her birini bir kez gir. Uygulama her ödemeyi günü gelince harcamalarına ekler.',
+  'Spending per day':'Günlük harcama', 'Spending per week':'Haftalık harcama', 'Spending per month':'Aylık harcama', '{0}. {1}. Use the arrow keys to read others.':'{0}. {1}. Diğerleri için ok tuşlarını kullan.', 'Pie chart of spending by category, listed below':'Kategorilere göre harcama pastası, liste aşağıda',
+  'date,amount,category,folder,note':'tarih,tutar,kategori,klasör,not',
+  'THE BANK OF ME':'CÜZDANIM A.Ş.', 'All folders':'Tüm klasörler', 'Printed':'Tarih', 'Served by':'Kasiyer', 'Myself':'Ben', 'TOTAL':'TOPLAM', 'Items':'Kalem sayısı', 'Refund due':'İade', 'PAID IN FULL. NO REGRETS.':'ÖDENDİ. PİŞMANLIK YOK.', '(Maybe a few.)':'(Belki biraz.)', 'Your biggest fan: {0}':'En büyük hayranın: {0}', 'Thank you for spending your own money':'Kendi paranı harcadığın için sağ ol'
+};
+// Built-in names follow the language until the user renames them.
+const BUILT = {groceries:['Groceries','Market'], eating:['Eating out','Yeme içme'], transport:['Transport','Ulaşım'], home:['Home','Ev'], bills:['Bills','Faturalar'], shopping:['Shopping','Alışveriş'], health:['Health','Sağlık'], fun:['Fun','Eğlence'], other:['Other','Diğer'], personal:['Personal','Kişisel'], college:['College','Üniversite']};
+let lang = '', LOCALE = 'en';
+const t = (key, ...args) => ((lang === 'tr' && TR[key]) || key).replace(/\{(\d)\}/g, (_, i) => args[i]);
+const sentence = (...a) => { const s = t(...a); return s[0].toLocaleUpperCase(LOCALE) + s.slice(1); };
+const label = x => Object.hasOwn(BUILT, x.id) && BUILT[x.id].includes(x.name) ? BUILT[x.id][lang === 'tr' ? 1 : 0] : x.name;
+function setLang() {
+  const want = S.lang === 'auto' ? (loc.language === 'tr' ? 'tr' : 'en') : S.lang;
+  if (want === lang) return;
+  lang = want;
+  // Keep the phone's own region, so dates and week starts stay familiar in either language.
+  LOCALE = loc.language === lang ? navigator.language : loc.region ? lang + '-' + loc.region : lang;
+  document.documentElement.lang = lang;
+  document.title = t('Expenses');
+  for (const e of document.querySelectorAll('[data-t]')) { e.dataset.t ||= e.textContent; e.textContent = t(e.dataset.t); }
+  for (const e of document.querySelectorAll('[data-l]')) e.setAttribute('aria-label', t(e.dataset.l));
+  for (const e of document.querySelectorAll('[data-p]')) e.placeholder = t(e.dataset.p);
+  $('cur').replaceChildren();
+  setMoney();
+}
 
 // ---------- Dates, always as local 'YYYY-MM-DD' text, which sorts correctly by itself ----------
 const pad = n => String(n).padStart(2, '0');
@@ -195,7 +267,7 @@ const local = s => { const [y, m, d] = s.split('-'); return new Date(y, m - 1, d
 const plus = (s, n) => { const d = local(s); d.setDate(d.getDate() + n); return iso(d); };
 const between = (a, b) => Math.round((local(b) - local(a)) / 864e5);
 const validDate = s => /^20\d\d-\d\d-\d\d$/.test(s) && iso(local(s)) === s;
-const say = (s, o) => local(s).toLocaleDateString(undefined, o);
+const say = (s, o) => local(s).toLocaleDateString(LOCALE, o);
 const loc = (() => { try { return new Intl.Locale(navigator.language); } catch { return {}; } })();
 const FIRST = ((loc.getWeekInfo?.() || loc.weekInfo)?.firstDay ?? 1) % 7;
 
@@ -218,7 +290,7 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const fresh = () => ({
   cats: [['groceries','🛒','Groceries'],['eating','🍔','Eating out'],['transport','🚌','Transport'],['home','🏠','Home'],['bills','🧾','Bills'],['shopping','🛍️','Shopping'],['health','💊','Health'],['fun','🎬','Fun'],['other','📦','Other']].map(([id, icon, name], color) => ({id, icon, name, color})),
   folders: [{id:'personal', icon:'🙂', name:'Personal'}, {id:'college', icon:'🎓', name:'College'}],
-  items: [], subs: [], folder: 'all', last: 'personal', period: 'month', chart: 'bars', theme: 'auto', cur: ''
+  items: [], subs: [], folder: 'all', last: 'personal', period: 'month', chart: 'bars', theme: 'auto', lang: 'auto', cur: ''
 });
 
 const okAmt = n => Number.isInteger(n) && n > 0 && n <= 1e12;
@@ -241,6 +313,7 @@ function clean(r) {
   s.last = fol(r.last);
   if (Object.hasOwn(PERIODS, r.period)) s.period = r.period;
   if (Object.hasOwn(CHARTS, r.chart)) s.chart = r.chart;
+  if (Object.hasOwn(LANGS, r.lang)) s.lang = r.lang;
   if (Object.hasOwn(THEMES, r.theme)) s.theme = r.theme;
   if (/^[A-Z]{3}$/.test(r.cur)) s.cur = r.cur;
   return s;
@@ -263,7 +336,7 @@ let S = load();
 
 function store() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.removeItem(OLD); return true; }
-  catch { alert('This phone refused to save. Make a backup in Settings, then free up some space.'); return false; }
+  catch { alert(t('This phone refused to save. Make a backup in Settings, then free up some space.')); return false; }
 }
 // Every change goes through here: if saving fails, or the user taps Undo, the earlier state returns.
 function commit(change, message) {
@@ -288,7 +361,7 @@ let money, short;
 const currency = () => S.cur || {US:'USD',GB:'GBP',TR:'TRY',CA:'CAD',AU:'AUD',IN:'INR',JP:'JPY',CH:'CHF'}[loc.region] || (loc.language === 'tr' ? 'TRY' : 'EUR');
 function setMoney() {
   const o = {style:'currency', currency:currency(), currencyDisplay:'narrowSymbol'};
-  const f = new Intl.NumberFormat(undefined, o), g = new Intl.NumberFormat(undefined, {...o, notation:'compact', maximumFractionDigits:1, minimumFractionDigits:0});
+  const f = new Intl.NumberFormat(LOCALE, o), g = new Intl.NumberFormat(LOCALE, {...o, notation:'compact', maximumFractionDigits:1, minimumFractionDigits:0});
   money = c => f.format(c / 100);
   short = c => g.format(c / 100);
 }
@@ -319,10 +392,10 @@ const sum = a => a.reduce((t, e) => t + e[1], 0);
 const cat = id => S.cats.find(c => c.id === id) || S.cats.find(c => c.id === 'other');
 const folder = id => S.folders.find(f => f.id === id);
 const byCat = list => { const m = new Map(); for (const e of list) m.set(e[2], (m.get(e[2]) || 0) + e[1]); return m; };
-const pct = (a, b) => { const p = a / b * 100; return p > 0 && p < 1 ? '<1%' : Math.round(p) + '%'; };
+const pct = (a, b) => { const p = a / b, f = n => n.toLocaleString(LOCALE, {style:'percent', maximumFractionDigits:0}); return p > 0 && p < .01 ? '<' + f(.01) : f(p); };
 function choices(box, options, current, pick) {
   box.replaceChildren(...options.map(([k, label]) => {
-    const b = el('button', '', label);
+    const b = el('button', '', t(label));
     b.setAttribute('aria-pressed', k === current);
     b.onclick = () => pick(k);
     return b;
@@ -334,6 +407,7 @@ let tab = 'home', at = today(), seenDay = today();
 
 const system = matchMedia('(prefers-color-scheme:dark)');
 function paint() {
+  setLang();
   const dark = S.theme === 'dark' || (S.theme === 'auto' && system.matches);
   document.documentElement.toggleAttribute('data-dark', dark);
   document.querySelector('[name=theme-color]').content = dark ? '#14171a' : '#e6e9ec';
@@ -344,16 +418,16 @@ paint();
 function render() {
   paint();
   $('tabs').replaceChildren(...Object.entries(TABS).map(([k, label]) => {
-    const b = el('button', '', label);
+    const b = el('button', '', t(label));
     if (k === tab) b.setAttribute('aria-current', 'page');
     b.onclick = () => { tab = k; render(); scrollTo(0, 0); };
     return b;
   }));
   for (const k in TABS) $(k).hidden = k !== tab;
   $('add').hidden = $('folders').hidden = tab === 'settings';
-  $('add').setAttribute('aria-label', tab === 'fixed' ? 'Add fixed cost' : 'Add expense');
+  $('add').setAttribute('aria-label', t(tab === 'fixed' ? 'Add fixed cost' : 'Add expense'));
   if (tab === 'settings') return renderSettings();
-  choices($('folders'), [['all', 'All'], ...S.folders.map(f => [f.id, f.icon + ' ' + f.name]), ['+', '+ New']], S.folder, k => {
+  choices($('folders'), [['all', 'All'], ...S.folders.map(f => [f.id, f.icon + ' ' + label(f)]), ['+', '+ New']], S.folder, k => {
     if (k === '+') return openEdit('folders', null, id => { S.folder = S.last = id; });
     commit(() => { S.folder = k; if (k !== 'all') S.last = k; });
   });
@@ -366,7 +440,7 @@ function renderHome() {
   const within = (x, y) => mine.filter(e => e[0] >= x && e[0] <= y);
   const list = within(a, b).sort((x, y) => x[0] < y[0] ? 1 : x[0] > y[0] ? -1 : 0), total = sum(list);
 
-  $('title').textContent = p === 'month' ? say(a, {month:'long', year:'numeric'}) : new Intl.DateTimeFormat(undefined, {day:'numeric', month:'short', ...(a.slice(0, 4) !== now.slice(0, 4) && {year:'numeric'})}).formatRange(local(a), local(b));
+  $('title').textContent = p === 'month' ? say(a, {month:'long', year:'numeric'}) : new Intl.DateTimeFormat(LOCALE, {day:'numeric', month:'short', ...(a.slice(0, 4) !== now.slice(0, 4) && {year:'numeric'})}).formatRange(local(a), local(b));
   $('next').disabled = b >= now;
   $('prev').onclick = () => { at = step(a, p, -1); render(); };
   $('next').onclick = () => { at = step(a, p, 1); render(); };
@@ -379,9 +453,9 @@ function renderHome() {
   // A running period is compared with the same number of days of the one before, not with its full total.
   const pa = step(a, p, -1), pb = plus(a, -1), cut = live ? plus(pa, between(a, now)) : pb;
   const old = within(pa, cut < pb ? cut : pb), diff = total - sum(old);
-  const versus = live ? 'this time last ' + p : 'the ' + p + ' before';
+  const versus = t(live ? 'this time last ' + p : 'the ' + p + ' before');
   $('total').textContent = money(total);
-  $('cmp').textContent = !old.length ? (live ? 'Spent this ' + p : 'Spent in total') : diff ? money(Math.abs(diff)) + (diff > 0 ? ' more than ' : ' less than ') + versus : 'Same as ' + versus;
+  $('cmp').textContent = !old.length ? t(live ? 'Spent this ' + p : 'Spent in total') : diff ? sentence(diff > 0 ? '{0} more than {1}' : '{0} less than {1}', money(Math.abs(diff)), versus) : sentence('Same as {0}', versus);
 
   $('charts').hidden = !list.length;
   $('receipt').onclick = () => give(receipt(list, total, $('title').textContent), 'receipt-' + a + '.pdf', 'application/pdf');
@@ -396,15 +470,15 @@ function renderHome() {
         for (const e of list) cols[between(a, e[0])].v += e[1];
         cols.forEach((c, i) => { c.name = say(c.d, {weekday:'short', day:'numeric', month:'short'}); c.label = p === 'week' ? say(c.d, {weekday:'short'}) : i % 7 ? '' : String(i + 1); });
         const top = cols.reduce((m, c, i) => c.v > cols[m].v ? i : m, 0);
-        return columns(cols, live && cols[between(a, now)].v ? between(a, now) : top, 'Spending per day');
+        return columns(cols, live && cols[between(a, now)].v ? between(a, now) : top, t('Spending per day'));
       },
       trend: () => {
         const cols = [];
         for (let i = -5; i <= 0; i++) {
           const x = step(a, p, i), [, y] = range(x, p);
-          cols.push({v:sum(within(x, y)), label:say(x, p === 'week' ? {day:'numeric', month:'short'} : {month:'short'}), name:p === 'week' ? 'Week of ' + say(x, {day:'numeric', month:'short'}) : say(x, {month:'long', year:'numeric'})});
+          cols.push({v:sum(within(x, y)), label:say(x, p === 'week' ? {day:'numeric', month:'short'} : {month:'short'}), name:p === 'week' ? t('Week of {0}', say(x, {day:'numeric', month:'short'})) : say(x, {month:'long', year:'numeric'})});
         }
-        return columns(cols, 5, 'Spending per ' + p);
+        return columns(cols, 5, t('Spending per ' + p));
       }
     };
     $('plot').replaceChildren(draw[S.chart]());
@@ -415,31 +489,31 @@ function renderHome() {
   for (let i = 0; i < list.length;) {
     const day = list[i][0], rows = [];
     while (i < list.length && list[i][0] === day) rows.push(list[i++]);
-    out.append(el('h2', '', day === now ? 'Today' : say(day, {weekday:'long', day:'numeric', month:'short'}), el('span', 'num', money(sum(rows)))));
+    out.append(el('h2', '', day === now ? t('Today') : say(day, {weekday:'long', day:'numeric', month:'short'}), el('span', 'num', money(sum(rows)))));
     const box = el('section');
     for (const e of rows.reverse()) {
-      const c = cat(e[2]), label = el('span', '', e[3] || c.name);
-      const more = [e[3] && c.name, wide && folder(e[4])?.name, e[5] && 'fixed'].filter(Boolean).join(' · ');
-      if (more) label.append(el('small', 'under', more));
-      const row = el('button', 'row', el('span', '', c.icon), label, el('span', 'num', money(e[1])));
+      const c = cat(e[2]), text = el('span', '', e[3] || label(c));
+      const more = [e[3] && label(c), wide && label(folder(e[4])), e[5] && t('fixed')].filter(Boolean).join(' · ');
+      if (more) text.append(el('small', 'under', more));
+      const row = el('button', 'row', el('span', '', c.icon), text, el('span', 'num', money(e[1])));
       row.onclick = () => openSheet('item', e);
       box.append(row);
     }
     out.append(box);
   }
-  if (!list.length) out.append(el('p', 'empty', 'Nothing here yet. Tap + when you spend something.'));
+  if (!list.length) out.append(el('p', 'empty', t('Nothing here yet. Tap + when you spend something.')));
   $('list').replaceChildren(out);
 }
 
 // ---------- Charts ----------
 function catRow(name, value, total, mark) {
-  const label = el('span', '', name);
-  if (mark) label.prepend(mark);
-  return el('div', 'cat', label, el('span', 'num', money(value)), el('span', 'num pc', pct(value, total)));
+  const title = el('span', '', name);
+  if (mark) title.prepend(mark);
+  return el('div', 'cat', title, el('span', 'num', money(value)), el('span', 'num pc', pct(value, total)));
 }
 function bars(by, total) {
   return el('div', 'cats', ...[...by].sort((x, y) => y[1] - x[1]).map(([id, v]) => {
-    const fill = el('i'), row = catRow(cat(id).icon + ' ' + cat(id).name, v, total);
+    const fill = el('i'), row = catRow(cat(id).icon + ' ' + label(cat(id)), v, total);
     fill.style.width = v / total * 100 + '%';
     row.append(el('div', 'bar', fill));
     return row;
@@ -453,19 +527,19 @@ function pie(by, total) {
     let color = cat(id).color % 8;
     while (used.has(color)) color = (color + 1) % 8;
     used.add(color);
-    return {name:cat(id).name, icon:cat(id).icon, v, color};
+    return {name:label(cat(id)), icon:cat(id).icon, v, color};
   });
   const rest = total - slices.reduce((t, s) => t + s.v, 0);
-  if (rest) slices.push({name:sorted.length > keep ? 'Everything else' : cat('other').name, icon:cat('other').icon, v:rest, color:8});
-  const g = svg('svg', {viewBox:'0 0 210 210', role:'img', 'aria-label':'Pie chart of spending by category, listed below'});
-  let t = -Math.PI / 2;
+  if (rest) slices.push({name:sorted.length > keep ? t('Everything else') : label(cat('other')), icon:cat('other').icon, v:rest, color:8});
+  const g = svg('svg', {viewBox:'0 0 210 210', role:'img', 'aria-label':t('Pie chart of spending by category, listed below')});
+  let turn = -Math.PI / 2;
   const pt = (r, x) => (105 + r * Math.cos(x)).toFixed(2) + ' ' + (105 + r * Math.sin(x)).toFixed(2);
   for (const s of slices) {
     const w = s.v / total * 2 * Math.PI, fill = 'fill:var(--c' + s.color + ')';
     g.append(slices.length === 1 ? svg('circle', {cx:105, cy:105, r:103, style:fill})
-      : svg('path', {d:`M105 105L${pt(103, t)}A103 103 0 ${w > Math.PI ? 1 : 0} 1 ${pt(103, t + w)}Z`, style:fill + ';stroke:var(--paper);stroke-width:2;stroke-linejoin:round'}));
-    if (s.v / total >= .07) { const [x, y] = pt(slices.length === 1 ? 0 : 70, t + w / 2).split(' '); g.append(svg('text', {x, y, class:'em'}, s.icon)); }
-    t += w;
+      : svg('path', {d:`M105 105L${pt(103, turn)}A103 103 0 ${w > Math.PI ? 1 : 0} 1 ${pt(103, turn + w)}Z`, style:fill + ';stroke:var(--paper);stroke-width:2;stroke-linejoin:round'}));
+    if (s.v / total >= .07) { const [x, y] = pt(slices.length === 1 ? 0 : 70, turn + w / 2).split(' '); g.append(svg('text', {x, y, class:'em'}, s.icon)); }
+    turn += w;
   }
   return el('div', '', el('div', 'pie', g), el('div', 'cats', ...slices.map(s => {
     const mark = el('i', 'sw');
@@ -489,7 +563,7 @@ function columns(cols, at, title) {
     at = Math.max(0, Math.min(cols.length - 1, i));
     marks.forEach((m, k) => m.setAttribute('opacity', k === at ? 1 : .4));
     read.textContent = cols[at].name + ': ' + money(cols[at].v);
-    g.setAttribute('aria-label', title + '. ' + read.textContent + '. Use the arrow keys to read others.');
+    g.setAttribute('aria-label', t('{0}. {1}. Use the arrow keys to read others.', title, read.textContent));
   };
   const point = e => { const r = g.getBoundingClientRect(); show(Math.floor((e.clientX - r.left) / r.width * cols.length)); };
   g.onpointerdown = g.onpointermove = point;
@@ -500,34 +574,34 @@ function columns(cols, at, title) {
 
 // ---------- Comments: plain arithmetic on this phone, most useful first ----------
 function comments(list, old, total, p, live, a, b, versus) {
-  const out = [], now = today(), when = live ? 'this ' + p : 'that ' + p, soon = [];
+  const out = [], now = today(), when = t((live ? 'this ' : 'that ') + p), soon = [];
   const by = [...byCat(list)].sort((x, y) => y[1] - x[1]);
-  if (by.length > 1) out.push(`${cat(by[0][0]).name} took ${pct(by[0][1], total)} of your spending ${when}: ${money(by[0][1])}.`);
-  else if (by.length) out.push(`Everything you spent ${when} went to ${cat(by[0][0]).name}.`);
+  if (by.length > 1) out.push(sentence('{0} took {1} of your spending {3}: {2}.', label(cat(by[0][0])), pct(by[0][1], total), money(by[0][1]), when));
+  else if (by.length) out.push(sentence('Everything you spent {0} went to {1}.', when, label(cat(by[0][0]))));
 
   if (old.length && list.length) {
     const was = byCat(old), is = new Map(by);
     const moves = [...new Set([...was.keys(), ...is.keys()])].map(id => [id, (is.get(id) || 0) - (was.get(id) || 0)]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]));
     const [id, d] = moves[0];
-    if (Math.abs(d) >= total / 10) out.push(`Biggest change: ${cat(id).name}, ${money(Math.abs(d))} ${d > 0 ? 'more' : 'less'} than ${versus}.`);
+    if (Math.abs(d) >= total / 10) out.push(t(d > 0 ? 'Biggest change: {0}, {1} more than {2}.' : 'Biggest change: {0}, {1} less than {2}.', label(cat(id)), money(Math.abs(d)), versus));
   }
   if (live) {
     const subs = S.subs.filter(s => S.folder === 'all' || s.folder === S.folder);
     for (const s of subs) if (due(s) <= plus(now, 7)) soon.push(s);
     soon.sort((x, y) => due(x) < due(y) ? -1 : 1);
-    if (soon.length) out.push(`${soon[0].name} renews ${due(soon[0]) === plus(now, 1) ? 'tomorrow' : say(due(soon[0]), {weekday:'long', day:'numeric', month:'short'})}: ${money(soon[0].amt)}.`);
+    if (soon.length) out.push(t('{0} renews {1}: {2}.', soon[0].name, due(soon[0]) === plus(now, 1) ? t('tomorrow') : say(due(soon[0]), {weekday:'long', day:'numeric', month:'short'}), money(soon[0].amt)));
     const gone = between(a, now) + 1, days = between(a, b) + 1;
     if (p === 'month' && gone >= 7 && days - gone >= 3) {
       const fixed = sum(list.filter(e => e[5]));
       let end = fixed + (total - fixed) / gone * days;
       for (const s of subs) for (let n = s.n; due(s, n) <= b; n++) end += s.amt;
-      if (total) out.push(`At this pace, the month will end near ${money(Math.round(end / 100) * 100)}.`);
+      if (total) out.push(t('At this pace, the month will end near {0}.', money(Math.round(end / 100) * 100)));
     }
   }
   const fixed = sum(list.filter(e => e[5]));
-  if (fixed && fixed < total) out.push(`Fixed costs were ${pct(fixed, total)} of the total: ${money(fixed)}.`);
+  if (fixed && fixed < total) out.push(t('Fixed costs were {0} of the total: {1}.', pct(fixed, total), money(fixed)));
   const big = list.reduce((m, e) => !m || e[1] > m[1] ? e : m, null);
-  if (list.length > 3 && big[1] >= total / 5) out.push(`Biggest single expense: ${big[3] || cat(big[2]).name}, ${money(big[1])}.`);
+  if (list.length > 3 && big[1] >= total / 5) out.push(t('Biggest single expense: {0}, {1}.', big[3] || label(cat(big[2])), money(big[1])));
   return out.slice(0, 4);
 }
 
@@ -536,52 +610,105 @@ function renderFixed() {
   const subs = S.subs.filter(s => S.folder === 'all' || s.folder === S.folder).sort((x, y) => due(x) < due(y) ? -1 : 1);
   const year = subs.reduce((t, s) => t + s.amt * {week:52, month:12, year:1}[s.every], 0);
   $('perMonth').textContent = money(Math.round(year / 12));
-  $('perYear').textContent = 'a month on average, or ' + money(year) + ' a year';
+  $('perYear').textContent = t('a month on average, or {0} a year', money(year));
   const wide = S.folder === 'all' && S.folders.length > 1;
   $('subs').replaceChildren(...subs.length ? subs.map(s => {
-    const row = el('button', 'row', el('span', '', cat(s.cat).icon), el('span', '', s.name, el('small', 'under', EVERY[s.every] + ' · next ' + say(due(s), {day:'numeric', month:'short', ...(due(s).slice(0, 4) !== today().slice(0, 4) && {year:'numeric'})}) + (wide ? ' · ' + folder(s.folder)?.name : ''))), el('span', 'num', money(s.amt)));
+    const row = el('button', 'row', el('span', '', cat(s.cat).icon), el('span', '', s.name, el('small', 'under', t(EVERY[s.every]) + ' · ' + t('next {0}', say(due(s), {day:'numeric', month:'short', ...(due(s).slice(0, 4) !== today().slice(0, 4) && {year:'numeric'})})) + (wide ? ' · ' + label(folder(s.folder)) : ''))), el('span', 'num', money(s.amt)));
     row.onclick = () => openSheet('sub', s);
     return row;
-  }) : [el('p', 'empty', 'Rent, phone, Spotify: tap + to enter each one once. The app then adds every payment to your spending on its due date.')]);
+  }) : [el('p', 'empty', t('Rent, phone, Spotify: tap + to enter each one once. The app then adds every payment to your spending on its due date.'))]);
 }
 
 // ---------- Settings ----------
+// Swiping a row left, or holding it, uncovers its Delete button.
+let opened = null;
+function swipe(row, onDelete) {
+  const gone = el('button', 'gone', t('Delete')), box = el('div', 'swipe', gone, row);
+  let x0, y0, hold, dx = 0, swallow = false;
+  const set = on => {
+    if (on && opened && opened !== box) opened.classList.remove('open');
+    box.classList.toggle('open', on);
+    opened = on ? box : opened === box ? null : opened;
+  };
+  const end = () => {
+    clearTimeout(hold);
+    x0 = undefined;
+    if (!box.classList.contains('drag')) return;
+    box.classList.remove('drag');
+    row.style.transform = '';
+    set(dx < -48);
+  };
+  row.onpointerdown = e => {
+    if (e.button) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; swallow = false;
+    hold = setTimeout(() => { swallow = true; x0 = undefined; set(true); }, 500);
+  };
+  row.onpointermove = e => {
+    if (x0 === undefined) return;
+    const x = e.clientX - x0, dragging = box.classList.contains('drag');
+    if (Math.hypot(x, e.clientY - y0) > 8) clearTimeout(hold);
+    if (!dragging) {
+      if (Math.abs(x) < 8 || Math.abs(x) < Math.abs(e.clientY - y0)) return;
+      swallow = true;
+      box.dataset.from = box.classList.contains('open') ? -96 : 0;
+      box.classList.add('drag');
+      row.setPointerCapture(e.pointerId);
+    }
+    dx = Math.max(-96, Math.min(0, +box.dataset.from + x));
+    row.style.transform = `translateX(${dx}px)`;
+  };
+  row.onpointerup = row.onpointercancel = end;
+  row.oncontextmenu = e => e.preventDefault();
+  // The tap that ends a swipe or a hold must not also open the editor.
+  row.addEventListener('click', e => {
+    if (!swallow && !box.classList.contains('open')) return;
+    e.stopImmediatePropagation();
+    if (!swallow) set(false);
+    swallow = false;
+  }, true);
+  gone.onclick = onDelete;
+  return box;
+}
+document.addEventListener('pointerdown', e => { if (opened && !opened.contains(e.target)) { opened.classList.remove('open'); opened = null; } });
+
 function renderSettings() {
-  for (const [box, kind, label] of [['catRows', 'cats', '+ New category'], ['folderRows', 'folders', '+ New folder']]) {
-    const add = el('button', 'row new', label);
+  for (const [box, kind, words] of [['catRows', 'cats', '+ New category'], ['folderRows', 'folders', '+ New folder']]) {
+    const add = el('button', 'row new', t(words));
     add.onclick = () => openEdit(kind, null);
     $(box).replaceChildren(...S[kind].map(x => {
-      const row = el('button', 'row', el('span', '', x.icon), el('span', '', x.name), el('small', '', 'Edit'));
+      const row = el('button', 'row', el('span', '', x.icon), el('span', '', label(x)), el('small', '', t('Edit')));
       row.onclick = () => openEdit(kind, x);
-      return row;
+      return canDelete(kind, x) ? swipe(row, () => remove(kind, x)) : row;
     }), add);
   }
   if (!$('cur').length) {
-    const names = new Intl.DisplayNames(undefined, {type:'currency'});
+    const names = new Intl.DisplayNames(LOCALE, {type:'currency'});
     const all = Intl.supportedValuesOf?.('currency') || ['EUR','USD','GBP','TRY','CAD','AUD','INR','JPY','CHF'];
-    $('cur').append(...all.map(c => new Option(names.of(c) + ' (' + c + ')', c)).sort((x, y) => x.text.localeCompare(y.text)));
+    $('cur').append(...all.map(c => new Option(names.of(c) + ' (' + c + ')', c)).sort((x, y) => x.text.localeCompare(y.text, LOCALE)));
   }
   $('cur').value = currency();
+  choices($('lang'), Object.entries(LANGS), S.lang, k => commit(() => { S.lang = k; }));
   choices($('theme'), Object.entries(THEMES), S.theme, k => commit(() => { S.theme = k; }));
 }
 
 // ---------- Add or change an expense or a fixed cost ----------
-let kind, editing, picked;
+let kind, editing, picked, into;
 function openSheet(k, e) {
   kind = k; editing = e;
   const sub = k === 'sub', [a, b] = range(at, S.period), now = today();
-  $('sheetTitle').textContent = (e ? 'Edit ' : 'New ') + (sub ? 'fixed cost' : 'expense');
+  $('sheetTitle').textContent = t((e ? 'Edit ' : 'New ') + (sub ? 'fixed cost' : 'expense'));
   $('amt').value = e ? plain(sub ? e.amt : e[1]) : '';
   $('note').value = e ? (sub ? e.name : e[3]) : '';
-  $('note').placeholder = sub ? 'Name, like Spotify' : 'Note (optional)';
-  $('note').setAttribute('aria-label', sub ? 'Name' : 'Note');
+  $('note').placeholder = t(sub ? 'Name, like Spotify' : 'Note (optional)');
+  $('note').setAttribute('aria-label', t(sub ? 'Name' : 'Note'));
   $('every').hidden = !sub;
   $('every').value = sub && e ? e.every : 'month';
-  $('dateLab').textContent = !sub ? 'Date and folder' : e ? 'Next payment and folder' : 'First payment and folder. A past date fills in the payments since.';
+  $(sub ? 'dateRow' : 'noteRow').append($('date'));
+  $('dateLab').hidden = $('dateRow').hidden = !sub;
+  $('dateLab').textContent = t(e ? 'Next payment' : 'First payment. A past date fills in the payments since.');
   $('date').value = e ? (sub ? due(e) : e[0]) : sub || (a <= now && now <= b) ? now : a;
-  $('fold').replaceChildren(...S.folders.map(f => new Option(f.icon + ' ' + f.name, f.id)));
-  $('fold').value = e ? (sub ? e.folder : e[4]) : S.folder === 'all' ? S.last : S.folder;
-  $('hint').textContent = e || sub ? 'Category' : 'Tap a category to save';
+  into = e ? (sub ? e.folder : e[4]) : S.folder === 'all' ? S.last : S.folder;
+  $('hint').textContent = t(e || sub ? 'Category' : 'Tap a category to save');
   $('err').textContent = '';
   $('save').hidden = !e && !sub;
   $('del').hidden = !e;
@@ -589,24 +716,33 @@ function openSheet(k, e) {
   drawPick();
   $('sheet').showModal();
   $('sheet').scrollTop = 0;
-  if (!e) $('amt').focus();
+  drawFold();
+  $(e ? 'sheet' : 'amt').focus();
+}
+function drawFold() {
+  choices($('fold'), [...S.folders.map(f => [f.id, f.icon + ' ' + label(f)]), ['+', '+ New']], into, k => {
+    if (k === '+') return openEdit('folders', null, id => { into = id; });
+    into = k;
+    drawFold();
+  });
+  $('fold').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest', inline:'nearest'});
 }
 function drawPick() {
-  const add = el('button', '', el('b', '', '+'), 'New');
+  const add = el('button', '', el('b', '', '+'), t('New'));
   add.onclick = () => openEdit('cats', null, id => { if (picked) picked = id; });
   $('pick').replaceChildren(...S.cats.map(c => {
-    const b = el('button', '', el('b', '', c.icon), c.name);
+    const b = el('button', '', el('b', '', c.icon), label(c));
     b.setAttribute('aria-pressed', c.id === picked);
     b.onclick = () => { if (!picked) return save(c.id); picked = c.id; drawPick(); };
     return b;
   }), add);
 }
 function save(c) {
-  const sub = kind === 'sub', amt = parseAmount($('amt').value), date = $('date').value, name = $('note').value.trim(), f = $('fold').value, now = today();
+  const sub = kind === 'sub', amt = parseAmount($('amt').value), date = $('date').value, name = $('note').value.trim(), f = into, now = today();
   const bad = !amt ? ['amt', 'Enter an amount, like 12.50'] : sub && !name ? ['note', 'Give it a name.'] : !validDate(date) ? ['date', 'Pick a date.']
     : sub && editing && date <= now ? ['date', 'The next payment must be after today.']
     : sub && date < plusMonths(now, -60) ? ['date', 'Pick a date within the last five years.'] : null;
-  if (bad) { $('err').textContent = bad[1]; $(bad[0]).focus(); return; }
+  if (bad) { $('err').textContent = t(bad[1]); $(bad[0]).focus(); return; }
   const ok = commit(() => {
     if (sub) {
       const every = $('every').value, s = {id:editing?.id || newId(), name, amt, cat:c, folder:f, every, from:date, n:0};
@@ -632,7 +768,7 @@ $('cancel').onclick = () => $('sheet').close();
 $('del').onclick = () => {
   const list = kind === 'sub' ? 'subs' : 'items', gone = editing;
   $('sheet').close();
-  commit(() => { S[list] = S[list].filter(x => x !== gone); }, kind === 'sub' ? 'Stopped. Past payments stay.' : 'Expense deleted');
+  commit(() => { S[list] = S[list].filter(x => x !== gone); }, t(kind === 'sub' ? 'Stopped. Past payments stay.' : 'Expense deleted'));
 };
 $('add').onclick = () => openSheet(tab === 'fixed' ? 'sub' : 'item', null);
 
@@ -641,14 +777,14 @@ let editKind, editItem, editDone;
 const lastEmoji = s => { s = s.trim(); return Intl.Segmenter ? [...new Intl.Segmenter().segment(s)].at(-1)?.segment || '' : [...s][0] || ''; };
 function openEdit(k, x, done) {
   editKind = k; editItem = x; editDone = done;
-  $('editTitle').textContent = (x ? 'Edit ' : 'New ') + (k === 'cats' ? 'category' : 'folder');
-  $('name').value = x ? x.name : '';
+  $('editTitle').textContent = t((x ? 'Edit ' : 'New ') + (k === 'cats' ? 'category' : 'folder'));
+  $('name').value = x ? label(x) : '';
   $('icon').value = x ? x.icon : k === 'cats' ? '⭐' : '💼';
   $('editErr').textContent = '';
-  $('editDel').hidden = !x || x.id === 'other' || (k === 'folders' && S.folders.length < 2);
+  $('editDel').hidden = !x || !canDelete(k, x);
   drawEmojis();
   $('edit').showModal();
-  if (!x) $('name').focus();
+  $(x ? 'edit' : 'name').focus();
 }
 function drawEmojis() {
   choices($('emojis'), EMOJI.map(e => [e, e]), $('icon').value, e => { $('icon').value = e; for (const b of $('emojis').children) b.setAttribute('aria-pressed', b.textContent === e); });
@@ -658,8 +794,8 @@ $('icon').oninput = e => { if (!e.isComposing) { $('icon').value = lastEmoji($('
 $('editCancel').onclick = () => $('edit').close();
 $('editSave').onclick = () => {
   const name = $('name').value.trim(), icon = lastEmoji($('icon').value) || '⭐';
-  const clash = S[editKind].some(x => x !== editItem && x.name.toLowerCase() === name.toLowerCase());
-  if (!name || clash) { $('editErr').textContent = name ? 'You already have one with that name.' : 'Give it a name.'; $('name').focus(); return; }
+  const clash = S[editKind].some(x => x !== editItem && label(x).toLocaleLowerCase(LOCALE) === name.toLocaleLowerCase(LOCALE));
+  if (!name || clash) { $('editErr').textContent = t(name ? 'You already have one with that name.' : 'Give it a name.'); $('name').focus(); return; }
   const id = editItem?.id || newId();
   const ok = commit(() => {
     if (editItem) Object.assign(editItem, {name, icon});
@@ -678,15 +814,16 @@ $('editSave').onclick = () => {
   });
   if (!ok) return;
   $('edit').close();
-  if ($('sheet').open) drawPick();
+  if ($('sheet').open) { drawPick(); drawFold(); }
 };
-$('editDel').onclick = () => {
-  const {id, name} = editItem, isCat = editKind === 'cats';
+const canDelete = (k, x) => k === 'cats' ? x.id !== 'other' : S.folders.length > 1;
+$('editDel').onclick = () => { if (remove(editKind, editItem)) $('edit').close(); };
+function remove(what, item) {
+  const id = item.id, name = label(item), isCat = what === 'cats';
   const n = S.items.filter(e => e[isCat ? 2 : 4] === id).length, m = S.subs.filter(s => s[isCat ? 'cat' : 'folder'] === id).length;
-  if (!isCat && n + m && !confirm(`Delete “${name}” with its ${n} expenses and ${m} fixed costs?`)) return;
-  $('edit').close();
-  commit(() => {
-    S[editKind] = S[editKind].filter(x => x.id !== id);
+  if (!isCat && n + m && !confirm(t('Delete “{0}” with its {1} expenses and {2} fixed costs?', name, n, m))) return false;
+  return commit(() => {
+    S[what] = S[what].filter(x => x.id !== id);
     if (isCat) {
       for (const e of S.items) if (e[2] === id) e[2] = 'other';
       for (const s of S.subs) if (s.cat === id) s.cat = 'other';
@@ -696,8 +833,16 @@ $('editDel').onclick = () => {
       if (S.folder === id) S.folder = 'all';
       if (S.last === id) S.last = S.folders[0].id;
     }
-  }, isCat && n + m ? `“${name}” deleted. Its expenses moved to ${cat('other').name}.` : `“${name}” deleted`);
-};
+  }, isCat && n + m ? t('“{0}” deleted. Its expenses moved to {1}.', name, label(cat('other'))) : t('“{0}” deleted', name));
+}
+// Tapping the dimmed area beside a form closes it. The press must also start there, so
+// dragging out of a text field does not count.
+for (const d of [$('sheet'), $('edit')]) {
+  const beside = e => { const b = d.getBoundingClientRect(); return e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom); };
+  let began = false;
+  d.addEventListener('pointerdown', e => { began = beside(e); });
+  d.addEventListener('click', e => { if (began && beside(e)) d.close(); began = false; });
+}
 
 // ---------- Receipt ----------
 // The receipt is drawn as pictures and wrapped in a small hand-made PDF. Drawing it means every
@@ -707,12 +852,12 @@ function receipt(list, total, period) {
   const pen = document.createElement('canvas').getContext('2d'), ops = [];
   let y = 40;
   const font = (size, bold) => (bold ? 'bold ' : '') + size + 'px ' + FONT;
-  const write = (t, x, align, size = 12, bold) => ops.push([y, c => { c.font = font(size, bold); c.textAlign = align; c.fillText(t, x, 0); }]);
+  const write = (words, x, align, size = 12, bold) => ops.push([y, c => { c.font = font(size, bold); c.textAlign = align; c.fillText(words, x, 0); }]);
   // Breaks text to the width available, splitting inside a word only when it is too long by itself.
-  const wrap = (t, width, size, bold) => {
+  const wrap = (words, width, size, bold) => {
     pen.font = font(size, bold);
     const lines = [''];
-    for (const word of t.split(/\s+/)) {
+    for (const word of words.split(/\s+/)) {
       const joined = (lines.at(-1) + ' ' + word).trim();
       if (pen.measureText(joined).width <= width) { lines[lines.length - 1] = joined; continue; }
       if (lines.at(-1)) lines.push('');
@@ -720,7 +865,7 @@ function receipt(list, total, period) {
     }
     return lines;
   };
-  const centre = (t, size, bold, gap = size * 1.5) => { for (const line of wrap(t, R - L, size, bold)) { write(line, W / 2, 'center', size, bold); y += gap; } };
+  const centre = (words, size, bold, gap = size * 1.5) => { for (const line of wrap(words, R - L, size, bold)) { write(line, W / 2, 'center', size, bold); y += gap; } };
   const pair = (left, right, size = 12, bold) => {
     pen.font = font(size, bold);
     const lines = wrap(left, R - L - pen.measureText(right).width - 12, size, bold);
@@ -729,36 +874,36 @@ function receipt(list, total, period) {
   };
   const rule = () => { const at = y - 4; ops.push([at, c => { c.setLineDash([4, 3]); c.beginPath(); c.moveTo(L, 0); c.lineTo(R, 0); c.stroke(); }]); y += 14; };
 
-  centre('THE BANK OF ME', 20, true, 26);
-  centre(S.folder === 'all' ? 'All folders' : folder(S.folder).name, 12);
+  centre(t('THE BANK OF ME'), 20, true, 26);
+  centre(S.folder === 'all' ? t('All folders') : label(folder(S.folder)), 12);
   centre(period, 12);
   y += 4; rule();
-  pair('Printed', new Date().toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'}), 10);
-  pair('Served by', 'Myself', 10);
+  pair(t('Printed'), new Date().toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'}), 10);
+  pair(t('Served by'), t('Myself'), 10);
   y += 2; rule();
   let day = '';
   for (const e of [...list].reverse()) {
     if (e[0] !== day) { if (day) y += 7; day = e[0]; write(say(day, {weekday:'short', day:'numeric', month:'short'}), L, 'left', 10, true); y += 17; }
-    pair(e[3] || cat(e[2]).name, money(e[1]));
+    pair(e[3] || label(cat(e[2])), money(e[1]));
   }
   y += 4; rule();
-  for (const [id, v] of [...byCat(list)].sort((p, q) => q[1] - p[1])) pair(cat(id).name, money(v), 11);
+  for (const [id, v] of [...byCat(list)].sort((p, q) => q[1] - p[1])) pair(label(cat(id)), money(v), 11);
   y += 4; rule();
   y += 8;
-  pair('TOTAL', money(total), 20, true);
-  pair('Items', String(list.length), 11);
-  pair('Refund due', money(0), 11);
+  pair(t('TOTAL'), money(total), 20, true);
+  pair(t('Items'), String(list.length), 11);
+  pair(t('Refund due'), money(0), 11);
   y += 4; rule();
   y += 4;
-  centre('PAID IN FULL. NO REGRETS.', 12, true);
-  centre('(Maybe a few.)', 11);
-  centre('Your biggest fan: ' + cat([...byCat(list)].sort((p, q) => q[1] - p[1])[0][0]).name, 11);
+  centre(t('PAID IN FULL. NO REGRETS.'), 12, true);
+  centre(t('(Maybe a few.)'), 11);
+  centre(t('Your biggest fan: {0}', label(cat([...byCat(list)].sort((p, q) => q[1] - p[1])[0][0]))), 11);
   y += 6;
   // Decoration only: the bar pattern comes from the total and does not scan as a product.
   const top = y; let seed = total + list.length;
   ops.push([top, c => { for (let x = L + 16; x < R - 16;) { seed = (seed * 16807 + 11) % 2147483647; const w = 1 + seed % 3; if (x + w <= R - 16) c.fillRect(x, 0, w, 44); x += w + 1 + (seed >> 4) % 3; } }]);
   y += 62;
-  centre('Thank you for spending your own money', 10);
+  centre(t('Thank you for spending your own money'), 10);
   const H = Math.ceil(y + 18);
 
   const strips = [];
@@ -817,13 +962,17 @@ async function give(content, name, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 const quote = s => '"' + s.replace(/"/g, '""') + '"';
-const toCSV = () => '\uFEFFdate,amount,category,folder,note\r\n' + [...S.items].sort((x, y) => x[0] < y[0] ? -1 : 1).map(e => [e[0], (e[1] / 100).toFixed(2), quote(cat(e[2]).name), quote(folder(e[4]).name), quote(e[3])].join(',')).join('\r\n');
+// Excel expects semicolons and decimal commas in countries that write 12,50, such as Turkey.
+const toCSV = () => {
+  const comma = (1.5).toLocaleString(LOCALE).includes(','), sep = comma ? ';' : ',';
+  return '\uFEFF' + t('date,amount,category,folder,note').replaceAll(',', sep) + '\r\n' + [...S.items].sort((x, y) => x[0] < y[0] ? -1 : 1).map(e => [e[0], (e[1] / 100).toFixed(2).replace('.', comma ? ',' : '.'), quote(label(cat(e[2]))), quote(label(folder(e[4]))), quote(e[3])].join(sep)).join('\r\n');
+};
 async function restore(file) {
   let s = null;
   try { s = clean(JSON.parse(await file.text())); } catch {}
-  if (!s) return toast('That file is not a backup from this app');
-  if (S.items.length + S.subs.length && !confirm(`Replace everything here with this backup of ${s.items.length} expenses?`)) return;
-  commit(() => { S = s; postDue(); setMoney(); }, 'Backup restored');
+  if (!s) return toast(t('That file is not a backup from this app'));
+  if (S.items.length + S.subs.length && !confirm(t('Replace everything here with this backup of {0} expenses?', s.items.length))) return;
+  commit(() => { S = s; postDue(); setMoney(); }, t('Backup restored'));
 }
 $('export').onclick = () => give(JSON.stringify(S), 'expenses-backup-' + today() + '.json', 'application/json');
 $('csv').onclick = () => give(toCSV(), 'expenses-' + today() + '.csv', 'text/csv');
@@ -833,13 +982,13 @@ $('cur').onchange = () => commit(() => { S.cur = $('cur').value; setMoney(); });
 
 let timer;
 function toast(message, undo) {
-  const t = $('toast'), b = t.lastChild;
-  t.firstChild.textContent = message;
+  const box = $('toast'), b = box.lastChild;
+  box.firstChild.textContent = message;
   b.hidden = !undo;
-  b.onclick = () => { t.hidden = true; undo(); setMoney(); render(); };
-  t.hidden = false;
+  b.onclick = () => { box.hidden = true; undo(); setMoney(); render(); };
+  box.hidden = false;
   clearTimeout(timer);
-  timer = setTimeout(() => t.hidden = true, 6000);
+  timer = setTimeout(() => box.hidden = true, 6000);
 }
 
 // ---------- Start ----------

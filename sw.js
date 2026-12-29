@@ -1,6 +1,10 @@
 // Opens instantly from the phone's own copy, then quietly fetches any newer version for next time.
-const CACHE = 'expenses-app', FILES = ['./', 'manifest.webmanifest', 'icon.png'];
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+const CACHE = 'expenses-app', EXTRAS = ['manifest.webmanifest', 'app-icon-180.png'];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(async c => {
+  await c.add('./');
+  // A missing icon must not stop the app from working offline.
+  await Promise.allSettled(EXTRAS.map(f => c.add(f)));
+}).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
