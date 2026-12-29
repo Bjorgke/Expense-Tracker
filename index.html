@@ -6,40 +6,44 @@
 <!-- Only this app's own files may load, so expenses cannot be sent to another server. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
 <title>Expenses</title>
-<meta name="theme-color" content="#e6e9ec">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="app-icon-180.png">
 <link rel="apple-touch-icon" sizes="180x180" href="app-icon-180.png">
 <style>
-:root{--desk:#e6e9ec;--paper:#fff;--ink:#1b2024;--dim:#5d676f;--line:#c9d0d5;--accent:#2440c4;--on:#fff;--bad:#b3261e;--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#f2a600;--c4:#ee7fac;--c5:#008a17;--c6:#6a4ce2;--c7:#ec4647;--c8:#98a2aa;color-scheme:light}
-:root[data-dark]{--desk:#14171a;--paper:#1f2428;--ink:#eef1f3;--dim:#9ba6ae;--line:#3b444b;--accent:#9db0ff;--on:#101640;--bad:#ff9d94;--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#d28e05;--c4:#e24d8b;--c5:#0aac23;--c6:#9887ef;--c7:#eb6263;--c8:#77828a;color-scheme:dark}
+:root{--desk:#eef1f3;--paper:#fff;--ink:#1b2024;--dim:#5d676f;--line:#dde2e6;--accent:#2440c4;--on:#fff;--bad:#b3261e;--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#f2a600;--c4:#ee7fac;--c5:#008a17;--c6:#6a4ce2;--c7:#ec4647;--c8:#98a2aa;color-scheme:light}
+:root[data-dark]{--desk:#23292e;--paper:#121517;--ink:#eef1f3;--dim:#9ba6ae;--line:#2b3238;--accent:#9db0ff;--on:#101640;--bad:#ff9d94;--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#d28e05;--c4:#e24d8b;--c5:#0aac23;--c6:#9887ef;--c7:#eb6263;--c8:#77828a;color-scheme:dark}
+:root[data-look=grape]{--accent:#7a2fc0;--desk:#f4eff9;--line:#e4dcec}
+:root[data-look=grape][data-dark]{--accent:#cda3ff;--on:#33095c;--desk:#292232;--paper:#131017;--line:#332b3d}
+:root[data-look=mono]{--accent:#111;--desk:#f0f0f0;--line:#dedede;--ink:#111;--dim:#636363}
+:root[data-look=mono][data-dark]{--accent:#fff;--on:#000;--desk:#1f1f21;--paper:#000;--line:#2a2a2c;--ink:#f5f5f5;--dim:#a0a0a5}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{background:var(--desk);color:var(--ink);font:16px/1.4 system-ui,sans-serif;max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 150px);-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.4 system-ui,sans-serif;max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 160px);-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit;border:0;background:none;border-radius:8px}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:active{opacity:.6}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.num,#amt{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
-.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:3px 14px;scrollbar-width:none}
-.chips button{flex:none;height:44px;padding:0 14px;color:var(--dim)}
+.num,#amt{font-variant-numeric:tabular-nums}
+#subs{margin-top:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:3px 16px;scrollbar-width:none}
+.chips button{flex:none;height:40px;padding:0 16px;border-radius:20px;background:var(--desk);font-size:15px}
 #fold{margin-bottom:6px}
-#fold button{background:var(--desk)}
-.chips [aria-pressed=true],#fold [aria-pressed=true]{background:var(--ink);color:var(--desk);font-weight:600}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:600}
 .nav{display:flex;align-items:center;height:48px}
 .nav h1{font-size:17px;font-weight:600;flex:1;text-align:center}
 .nav button{width:44px;height:44px;font-size:22px}
 .nav button:disabled{opacity:.25}
-.seg{display:flex;background:var(--desk);border-radius:10px;padding:3px}
-.seg button{flex:1;height:38px;font-size:14px;color:var(--dim)}
-.seg [aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600}
-#period,#theme,#lang{background:var(--paper)}
-#period{margin-bottom:10px}
-#period [aria-pressed=true],#theme [aria-pressed=true],#lang [aria-pressed=true]{background:var(--desk)}
-.slip{background:var(--paper);padding:22px 18px;border-radius:4px}
-.big{font-size:38px;font-weight:600;letter-spacing:-.04em;line-height:1.15;overflow-wrap:anywhere}
+.seg{display:flex;gap:4px}
+.seg button{flex:1;height:40px;font-size:15px;color:var(--dim);border-radius:20px}
+.seg [aria-pressed=true]{background:var(--desk);color:var(--ink);font-weight:600}
+#period{margin:0 -16px;border-bottom:1px solid var(--line);gap:0}
+#period button{height:46px;border-radius:0;background:none}
+#period [aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
+.slip{padding:22px 0 6px}
+.big{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
 .sub{color:var(--dim);font-size:14px;margin-top:4px}
-#charts{border-top:2px dashed var(--line);margin-top:18px;padding-top:16px}
+#charts{margin-top:18px}
 #plot{margin-top:16px}
 #plot svg{display:block;width:100%;height:auto;border-radius:4px}
 #plot svg text{font-size:11.5px;fill:var(--dim)}
@@ -50,19 +54,23 @@ button:active{opacity:.6}
 .cat span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--desk)}
 .bar i{display:block;height:100%;min-width:3px;border-radius:3px;background:var(--accent)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid var(--dim)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
 .pie{width:210px;margin:0 auto 18px}
 #read{text-align:center;font-weight:600;font-size:15px;margin-bottom:8px}
-#says{padding:18px 18px 0;list-style:none;display:grid;gap:8px;font-size:15px}
+#says{margin-top:18px;padding:14px 16px;list-style:none;display:grid;gap:8px;font-size:15px;background:var(--desk);border-radius:16px}
 #says:empty{display:none}
-h2{font-size:14px;font-weight:600;color:var(--dim);display:flex;justify-content:space-between;padding:20px 18px 6px}
-.row{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 18px;text-align:left;background:var(--paper);border-radius:0}
-.row+.row{border-top:1px solid var(--line)}
+h2{font-size:15px;font-weight:700;display:flex;justify-content:space-between;padding:24px 0 4px}
+h2 .num{color:var(--dim);font-weight:500}
+.row{display:flex;gap:12px;align-items:center;width:calc(100% + 32px);margin:0 -16px;min-height:64px;padding:8px 16px;text-align:left;background:var(--paper);border-radius:0;font-weight:600}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:var(--desk)}
+@supports(background:color-mix(in srgb,red,blue)){.av{background:color-mix(in srgb,var(--tint,var(--dim)) 20%,var(--paper))}}
+.row .num{font-weight:500}
 .row span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row small{color:var(--dim);font-size:14px}
+.row small{color:var(--dim);font-size:14px;font-weight:400}
 .row small.under{display:block;white-space:normal;line-height:1.3}
-.swipe{position:relative;overflow:hidden}
-.swipe+.swipe,.swipe+.row,.row+.swipe{border-top:1px solid var(--line)}
+.swipe{position:relative;overflow:hidden;margin:0 -16px}
+.swipe .row{width:100%;margin:0}
 .swipe .row{position:relative;touch-action:pan-y;transition:transform .18s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .swipe .row:active{opacity:1}
 .swipe .gone{position:absolute;right:0;top:0;bottom:0;width:96px;border-radius:0;background:#c62f26;color:#fff;font-weight:600;visibility:hidden}
@@ -74,11 +82,14 @@ h2{font-size:14px;font-weight:600;color:var(--dim);display:flex;justify-content:
 .empty,#tip{color:var(--dim);text-align:center;padding:36px 20px}
 #tip{font-size:14px;padding:20px}
 #dock{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-#dock div{max-width:480px;margin:auto;display:flex;align-items:center;gap:4px;padding:8px 14px}
+#dock div{max-width:480px;margin:auto;display:flex}
 #tabs{display:contents}
-#tabs button{flex:1;height:48px;font-size:14px;color:var(--dim)}
-#tabs [aria-current=page]{color:var(--ink);font-weight:600;background:var(--desk)}
-#add{flex:0 0 60px;height:48px;font-size:28px;line-height:1;border-radius:14px;margin-left:6px}
+#tabs button{flex:1;height:54px;font-size:11.5px;color:var(--dim);display:grid;justify-items:center;align-content:center;gap:2px}
+#tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current=page]{color:var(--ink);font-weight:700}
+#tabs [aria-current=page] svg{stroke-width:2.6}
+#add{position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(env(safe-area-inset-bottom) + 72px);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;box-shadow:0 4px 14px #0004}
+#add svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 .main{background:var(--accent);color:var(--on);font-weight:600}
 dialog{border:0;padding:16px;background:var(--paper);color:var(--ink);width:min(452px,calc(100% - 20px));border-radius:16px;margin:calc(env(safe-area-inset-top) + 10px) auto auto;max-height:calc(var(--vh,100dvh) - env(safe-area-inset-top) - 20px);overflow:auto}
 dialog:focus{outline:none}
@@ -88,25 +99,24 @@ dialog::backdrop{background:#0008}
 .top .main{color:var(--on)}
 .bad{color:var(--bad)}
 #amt:focus::placeholder{color:transparent}
-#amt{width:100%;font-size:38px;text-align:center;height:58px;border-bottom:2px dashed var(--line);border-radius:0;outline-offset:-2px}
+#amt{width:100%;font-size:38px;text-align:center;height:58px;border-bottom:1px solid var(--line);border-radius:0;outline-offset:-2px}
 .err{color:var(--bad);font-size:14px;text-align:center;min-height:20px;margin:4px 0}
 .two{display:flex;gap:8px;margin-bottom:8px}
-.field,select{background:var(--desk);height:44px;padding:0 12px;min-width:0;width:100%}
+.field,select{border-radius:12px;background:var(--desk);height:44px;padding:0 12px;min-width:0;width:100%}
 .two>*{flex:1 1 0}
 input[type=date]{-webkit-appearance:none;appearance:none}
 .lab{color:var(--dim);font-size:14px;margin:4px 0 6px}
 #pick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-#pick button{background:var(--desk);min-height:54px;font-size:12.5px;line-height:1.25;padding:3px 2px;overflow:hidden;text-overflow:ellipsis}
+#pick button{border-radius:12px;background:var(--desk);min-height:54px;font-size:12.5px;line-height:1.25;padding:3px 2px;overflow:hidden;text-overflow:ellipsis}
 #pick b{display:block;font-size:19px;font-weight:400}
 #pick [aria-pressed=true],#emojis [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
 #emojis{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:232px;overflow:auto;margin-top:8px}
 #emojis button{height:44px;font-size:23px;padding:0}
-.wide{width:100%;height:48px;margin-top:10px;display:block}
+.wide{width:100%;height:48px;margin-top:10px;display:block;border-radius:24px}
 .plain{background:var(--desk)}
-#settings .plain{background:var(--paper)}
-#settings select{background:var(--paper)}
-#settings p{color:var(--dim);font-size:14px;margin:12px 18px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 78px);background:var(--ink);color:var(--desk);border-radius:12px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 28px)}
+#settings .plain{background:none;padding:0;text-align:left;font-weight:600;height:52px;margin:0;border-radius:0}
+#settings p{color:var(--dim);font-size:14px;margin:8px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 142px);background:var(--ink);color:var(--paper);border-radius:12px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 28px)}
 #toast span{padding:8px 10px 8px 0}
 #toast button{min-height:44px;padding:0 12px;font-weight:600;text-decoration:underline}
 </style>
@@ -141,7 +151,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
     <div id="perMonth" class="num big"></div>
     <div id="perYear" class="sub"></div>
   </section>
-  <div id="subs" style="margin-top:14px"></div>
+  <div id="subs"></div>
 </main>
 
 <main id="settings" hidden>
@@ -151,9 +161,10 @@ input[type=date]{-webkit-appearance:none;appearance:none}
   <p data-t>To delete one, swipe it left or hold it.</p>
   <h2 data-t>Language</h2><div id="lang" class="seg" role="group" data-l="Language"></div>
   <h2 data-t>Appearance</h2><div id="theme" class="seg" role="group" data-l="Appearance"></div>
+  <h2 data-t>Color</h2><div id="look" class="seg" role="group" data-l="Color"></div>
   <h2><label for="cur" data-t>Currency</label></h2><select id="cur"></select>
   <h2 data-t>Your data</h2>
-  <button id="export" class="wide plain" style="margin-top:0" data-t>Back up everything</button>
+  <button id="export" class="wide plain" data-t>Back up everything</button>
   <button id="import" class="wide plain" data-t>Restore a backup</button>
   <button id="csv" class="wide plain" data-t>Export for Excel or Numbers</button>
   <input id="file" type="file" accept=".json,application/json" hidden>
@@ -161,7 +172,8 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 </main>
 
 <div id="toast" role="status" hidden><span></span><button data-t>Undo</button></div>
-<div id="dock"><div><nav id="tabs" data-l="Main"></nav><button id="add" class="main">+</button></div></div>
+<div id="dock"><div><nav id="tabs" data-l="Main"></nav></div></div>
+<button id="add" class="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
 
 <dialog id="sheet" tabindex="-1" aria-labelledby="sheetTitle">
   <div class="top"><button id="cancel" data-t>Cancel</button><strong id="sheetTitle"></strong><button id="save" class="main" data-t>Save</button></div>
@@ -196,18 +208,19 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 'use strict';
 const $ = id => document.getElementById(id);
 const KEY = 'expenses2', OLD = 'expenses';
-const PERIODS = {week:'Week', month:'Month'}, CHARTS = {bars:'Bars', pie:'Pie', days:'Daily', trend:'Trend'}, LANGS = {auto:'Same as iPhone', en:'English', tr:'Türkçe'}, THEMES = {auto:'Same as iPhone', light:'Light', dark:'Dark'};
+const PERIODS = {week:'Week', month:'Month'}, CHARTS = {bars:'Bars', pie:'Pie', days:'Daily', trend:'Trend'}, LOOKS = {indigo:'Indigo', grape:'Grape', mono:'Mono'}, LANGS = {auto:'Auto', en:'English', tr:'Türkçe'}, THEMES = {auto:'Auto', light:'Light', dark:'Dark'};
 const TABS = {home:'Spending', fixed:'Fixed costs', settings:'Settings'};
+const ICONS = {home:'M5 20v-8M12 20V4M19 20v-5', fixed:'M4 10a8 8 0 0 1 14-4l2 2M20 3v5h-5M20 14a8 8 0 0 1-14 4l-2-2M4 21v-5h5', settings:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6M8 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};
 const EVERY = {week:'Weekly', month:'Monthly', year:'Yearly'};
 const EMOJI = '🛒 🍔 ☕ 🍕 🍺 🍎 🍰 🚌 🚗 ⛽ 🚕 🚲 ✈️ 🏨 🏠 🛋️ 🔧 🧹 🧾 💡 💧 🔥 📱 📶 💻 📺 🎵 🎮 🎬 🎟️ 📚 🎓 ✏️ 🖨️ 🏫 💼 📈 🏦 💳 💰 🛍️ 👕 👟 💄 💇 💍 🎁 💊 🏥 🦷 👓 🏋️ ⚽ 🏊 🧘 🐶 🐱 👶 👪 ❤️ 🎉 🌱 🌍 🏖️ 📷 🎨 🎸 🚬 🍽️ 📦 ⭐ 🙂'.split(' ');
 
 // ---------- Language: the English text is the key, so anything untranslated still reads sensibly ----------
 const TR = {
   'Expenses':'Harcamalar', 'Spending':'Harcama', 'Fixed costs':'Sabit gider', 'Settings':'Ayarlar', 'Week':'Hafta', 'Month':'Ay',
-  'Bars':'Çubuk', 'Pie':'Pasta', 'Daily':'Günlük', 'Trend':'Trend', 'Same as iPhone':'iPhone gibi', 'Light':'Açık', 'Dark':'Koyu',
+  'Bars':'Çubuk', 'Pie':'Pasta', 'Daily':'Günlük', 'Trend':'Trend', 'Auto':'Otomatik', 'Light':'Açık', 'Dark':'Koyu',
   'Weekly':'Haftalık', 'Monthly':'Aylık', 'Yearly':'Yıllık', 'All':'Tümü', '+ New':'+ Yeni', 'New':'Yeni', 'Edit':'Düzenle',
   'Folder':'Klasör', 'Earlier':'Önceki', 'Later':'Sonraki', 'Period':'Dönem', 'Chart type':'Grafik türü', 'Comments on your spending':'Harcama yorumları',
-  'Appearance':'Görünüm', 'Language':'Dil', 'Main':'Ana menü', 'Amount':'Tutar', 'Renews':'Yenilenme', 'Emoji':'Emoji', 'Name':'Ad', 'Date':'Tarih', 'Note':'Not',
+  'Appearance':'Görünüm', 'Color':'Renk', 'Indigo':'İndigo', 'Grape':'Mor', 'Mono':'Mono', 'Language':'Dil', 'Main':'Ana menü', 'Amount':'Tutar', 'Renews':'Yenilenme', 'Emoji':'Emoji', 'Name':'Ad', 'Date':'Tarih', 'Note':'Not',
   'Categories':'Kategoriler', 'Folders':'Klasörler', 'Currency':'Para birimi', 'Your data':'Verilerin', 'Undo':'Geri al', 'Cancel':'Vazgeç', 'Save':'Kaydet', 'Delete':'Sil', 'Category':'Kategori',
   'To delete one, swipe it left or hold it.':'Silmek için sola kaydır veya basılı tut.',
   'To install: tap Share, then “Add to Home Screen”. Do this before adding expenses, because the installed app keeps its own separate list.':'Yüklemek için Paylaş’a, sonra “Ana Ekrana Ekle”ye dokun. Bunu harcama eklemeden önce yap, çünkü yüklenen uygulama kendi listesini tutar.',
@@ -290,7 +303,7 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const fresh = () => ({
   cats: [['groceries','🛒','Groceries'],['eating','🍔','Eating out'],['transport','🚌','Transport'],['home','🏠','Home'],['bills','🧾','Bills'],['shopping','🛍️','Shopping'],['health','💊','Health'],['fun','🎬','Fun'],['other','📦','Other']].map(([id, icon, name], color) => ({id, icon, name, color})),
   folders: [{id:'personal', icon:'🙂', name:'Personal'}, {id:'college', icon:'🎓', name:'College'}],
-  items: [], subs: [], folder: 'all', last: 'personal', period: 'month', chart: 'bars', theme: 'auto', lang: 'auto', cur: ''
+  items: [], subs: [], folder: 'all', last: 'personal', period: 'month', chart: 'bars', theme: 'auto', look: 'indigo', lang: 'auto', cur: ''
 });
 
 const okAmt = n => Number.isInteger(n) && n > 0 && n <= 1e12;
@@ -314,6 +327,7 @@ function clean(r) {
   if (Object.hasOwn(PERIODS, r.period)) s.period = r.period;
   if (Object.hasOwn(CHARTS, r.chart)) s.chart = r.chart;
   if (Object.hasOwn(LANGS, r.lang)) s.lang = r.lang;
+  if (Object.hasOwn(LOOKS, r.look)) s.look = r.look;
   if (Object.hasOwn(THEMES, r.theme)) s.theme = r.theme;
   if (/^[A-Z]{3}$/.test(r.cur)) s.cur = r.cur;
   return s;
@@ -393,6 +407,12 @@ const cat = id => S.cats.find(c => c.id === id) || S.cats.find(c => c.id === 'ot
 const folder = id => S.folders.find(f => f.id === id);
 const byCat = list => { const m = new Map(); for (const e of list) m.set(e[2], (m.get(e[2]) || 0) + e[1]); return m; };
 const pct = (a, b) => { const p = a / b, f = n => n.toLocaleString(LOCALE, {style:'percent', maximumFractionDigits:0}); return p > 0 && p < .01 ? '<' + f(.01) : f(p); };
+// A round picture for a row; categories carry the same colour here as in the pie.
+function avatar(x) {
+  const a = el('span', 'av', x.icon);
+  if (x.color < 8) a.style.setProperty('--tint', 'var(--c' + x.color + ')');
+  return a;
+}
 function choices(box, options, current, pick) {
   box.replaceChildren(...options.map(([k, label]) => {
     const b = el('button', '', t(label));
@@ -403,14 +423,18 @@ function choices(box, options, current, pick) {
 }
 
 // ---------- Screens ----------
+// The row whose Delete button is showing, if any.
+let opened = null;
 let tab = 'home', at = today(), seenDay = today();
 
 const system = matchMedia('(prefers-color-scheme:dark)');
 function paint() {
   setLang();
   const dark = S.theme === 'dark' || (S.theme === 'auto' && system.matches);
-  document.documentElement.toggleAttribute('data-dark', dark);
-  document.querySelector('[name=theme-color]').content = dark ? '#14171a' : '#e6e9ec';
+  const root = document.documentElement;
+  root.toggleAttribute('data-dark', dark);
+  root.dataset.look = S.look;
+  document.querySelector('[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
 }
 system.onchange = paint;
 paint();
@@ -418,14 +442,15 @@ paint();
 function render() {
   paint();
   $('tabs').replaceChildren(...Object.entries(TABS).map(([k, label]) => {
-    const b = el('button', '', t(label));
+    const b = el('button', '', svg('svg', {viewBox:'0 0 24 24', 'aria-hidden':'true'}, svg('path', {d:ICONS[k]})), t(label));
     if (k === tab) b.setAttribute('aria-current', 'page');
     b.onclick = () => { tab = k; render(); scrollTo(0, 0); };
     return b;
   }));
   for (const k in TABS) $(k).hidden = k !== tab;
-  $('add').hidden = $('folders').hidden = tab === 'settings';
+  $('folders').hidden = tab === 'settings';
   $('add').setAttribute('aria-label', t(tab === 'fixed' ? 'Add fixed cost' : 'Add expense'));
+  opened = null;
   if (tab === 'settings') return renderSettings();
   choices($('folders'), [['all', 'All'], ...S.folders.map(f => [f.id, f.icon + ' ' + label(f)]), ['+', '+ New']], S.folder, k => {
     if (k === '+') return openEdit('folders', null, id => { S.folder = S.last = id; });
@@ -495,9 +520,9 @@ function renderHome() {
       const c = cat(e[2]), text = el('span', '', e[3] || label(c));
       const more = [e[3] && label(c), wide && label(folder(e[4])), e[5] && t('fixed')].filter(Boolean).join(' · ');
       if (more) text.append(el('small', 'under', more));
-      const row = el('button', 'row', el('span', '', c.icon), text, el('span', 'num', money(e[1])));
+      const row = el('button', 'row', avatar(c), text, el('span', 'num', money(e[1])));
       row.onclick = () => openSheet('item', e);
-      box.append(row);
+      box.append(swipe(row, () => erase('item', e)));
     }
     out.append(box);
   }
@@ -613,15 +638,14 @@ function renderFixed() {
   $('perYear').textContent = t('a month on average, or {0} a year', money(year));
   const wide = S.folder === 'all' && S.folders.length > 1;
   $('subs').replaceChildren(...subs.length ? subs.map(s => {
-    const row = el('button', 'row', el('span', '', cat(s.cat).icon), el('span', '', s.name, el('small', 'under', t(EVERY[s.every]) + ' · ' + t('next {0}', say(due(s), {day:'numeric', month:'short', ...(due(s).slice(0, 4) !== today().slice(0, 4) && {year:'numeric'})})) + (wide ? ' · ' + label(folder(s.folder)) : ''))), el('span', 'num', money(s.amt)));
+    const row = el('button', 'row', avatar(cat(s.cat)), el('span', '', s.name, el('small', 'under', t(EVERY[s.every]) + ' · ' + t('next {0}', say(due(s), {day:'numeric', month:'short', ...(due(s).slice(0, 4) !== today().slice(0, 4) && {year:'numeric'})})) + (wide ? ' · ' + label(folder(s.folder)) : ''))), el('span', 'num', money(s.amt)));
     row.onclick = () => openSheet('sub', s);
-    return row;
+    return swipe(row, () => erase('sub', s));
   }) : [el('p', 'empty', t('Rent, phone, Spotify: tap + to enter each one once. The app then adds every payment to your spending on its due date.'))]);
 }
 
 // ---------- Settings ----------
 // Swiping a row left, or holding it, uncovers its Delete button.
-let opened = null;
 function swipe(row, onDelete) {
   const gone = el('button', 'gone', t('Delete')), box = el('div', 'swipe', gone, row);
   let x0, y0, hold, dx = 0, swallow = false;
@@ -676,7 +700,7 @@ function renderSettings() {
     const add = el('button', 'row new', t(words));
     add.onclick = () => openEdit(kind, null);
     $(box).replaceChildren(...S[kind].map(x => {
-      const row = el('button', 'row', el('span', '', x.icon), el('span', '', label(x)), el('small', '', t('Edit')));
+      const row = el('button', 'row', avatar(x), el('span', '', label(x)), el('small', '', t('Edit')));
       row.onclick = () => openEdit(kind, x);
       return canDelete(kind, x) ? swipe(row, () => remove(kind, x)) : row;
     }), add);
@@ -688,6 +712,12 @@ function renderSettings() {
   }
   $('cur').value = currency();
   choices($('lang'), Object.entries(LANGS), S.lang, k => commit(() => { S.lang = k; }));
+  choices($('look'), Object.entries(LOOKS), S.look, k => commit(() => { S.look = k; }));
+  ['#2440c4', '#7a2fc0', 'linear-gradient(90deg,#111 50%,#fff 50%)'].forEach((c, i) => {
+    const dot = el('i', 'dot');
+    dot.style.background = c;
+    $('look').children[i].prepend(dot);
+  });
   choices($('theme'), Object.entries(THEMES), S.theme, k => commit(() => { S.theme = k; }));
 }
 
@@ -765,11 +795,11 @@ function save(c) {
 }
 $('save').onclick = () => save(picked);
 $('cancel').onclick = () => $('sheet').close();
-$('del').onclick = () => {
-  const list = kind === 'sub' ? 'subs' : 'items', gone = editing;
-  $('sheet').close();
-  commit(() => { S[list] = S[list].filter(x => x !== gone); }, t(kind === 'sub' ? 'Stopped. Past payments stay.' : 'Expense deleted'));
-};
+$('del').onclick = () => { $('sheet').close(); erase(kind, editing); };
+function erase(what, gone) {
+  const list = what === 'sub' ? 'subs' : 'items';
+  commit(() => { S[list] = S[list].filter(x => x !== gone); }, t(what === 'sub' ? 'Stopped. Past payments stay.' : 'Expense deleted'));
+}
 $('add').onclick = () => openSheet(tab === 'fixed' ? 'sub' : 'item', null);
 
 // ---------- Add or change a category or folder ----------
