@@ -24,7 +24,7 @@ button,input,select{font:inherit;color:inherit;border:0;background:none;border-r
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:active{opacity:.6}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.num,#amt{font-variant-numeric:tabular-nums}
+.num,.amt{font-variant-numeric:tabular-nums}
 #subs{margin-top:6px}
 #subTools{margin-top:16px;display:grid;gap:10px}
 #subTools select{font-size:15px}
@@ -69,7 +69,7 @@ h2 .num{color:var(--dim);font-weight:500}
 @supports(background:color-mix(in srgb,red,blue)){.av{--t:var(--tint,var(--c8));background:linear-gradient(150deg,color-mix(in srgb,var(--t) 38%,#fff),color-mix(in srgb,var(--t) 82%,#fff))}
 :root[data-dark] .av{background:linear-gradient(150deg,color-mix(in srgb,var(--t) 78%,#fff),color-mix(in srgb,var(--t) 72%,#000))}}
 .av{text-shadow:0 1px 2px #0003}
-#pick .av{width:36px;height:36px;font-size:18px;margin:0 auto 4px}
+.pick .av{width:36px;height:36px;font-size:18px;margin:0 auto 4px}
 #icon{flex:0 0 52px;height:52px;padding:0;text-align:center;font-size:25px;border-radius:50%}
 #name{height:52px}
 #moveText{margin:6px 0 14px}
@@ -91,6 +91,12 @@ h2 .num{color:var(--dim);font-weight:500}
 .swipe.open .row{transform:translateX(-96px)}
 .swipe.drag .row{transition:none}
 @media(prefers-reduced-motion:reduce){.swipe .row{transition:none}}
+.row .bar{display:block;margin-top:7px;flex:none}
+#sums{margin-top:16px;display:grid;gap:8px;font-size:15px}
+#sums div{display:flex;justify-content:space-between}
+.help{color:var(--dim);font-size:14px;margin:4px 0}
+.row.plan .av{opacity:.55}
+.row.plan .num,.row.over{color:var(--dim)}
 .row.new{color:var(--accent);font-weight:600}
 .empty,#tip{color:var(--dim);text-align:center;padding:36px 20px}
 #tip{font-size:14px;padding:20px}
@@ -111,18 +117,18 @@ dialog::backdrop{background:#0008}
 .top button{min-width:64px;min-height:44px;color:var(--accent)}
 .top .main{color:var(--on)}
 .bad{color:var(--bad)}
-#amt:focus::placeholder{color:transparent}
-#amt{width:100%;font-size:38px;text-align:center;height:58px;border-bottom:1px solid var(--line);border-radius:0;outline-offset:-2px}
+.amt:focus::placeholder{color:transparent}
+.amt{width:100%;font-size:38px;text-align:center;height:58px;border-bottom:1px solid var(--line);border-radius:0;outline-offset:-2px}
 .err{color:var(--bad);font-size:14px;text-align:center;min-height:20px;margin:4px 0}
 .two{display:flex;gap:8px;margin-bottom:8px}
 .field,select{border-radius:12px;background:var(--desk);height:44px;padding:0 12px;min-width:0;width:100%}
 .two>*{flex:1 1 0}
 input[type=date]{-webkit-appearance:none;appearance:none}
 .lab{color:var(--dim);font-size:14px;margin:4px 0 6px}
-#pick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-#pick button{border-radius:12px;background:var(--desk);min-height:54px;font-size:12.5px;line-height:1.25;padding:3px 2px;overflow:hidden;text-overflow:ellipsis}
-#pick b{display:block;font-size:19px;font-weight:400}
-#pick [aria-pressed=true],#emojis [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.pick button{border-radius:12px;background:var(--desk);min-height:54px;font-size:12.5px;line-height:1.25;padding:3px 2px;overflow:hidden;text-overflow:ellipsis}
+.pick b{display:block;font-size:19px;font-weight:400}
+.pick [aria-pressed=true],#emojis [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
 #emojis{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:190px;overflow:auto;margin-top:8px}
 #emojis button{height:44px;font-size:23px;padding:0}
 .wide{width:100%;height:48px;margin-top:10px;display:block;border-radius:24px}
@@ -176,6 +182,19 @@ input[type=date]{-webkit-appearance:none;appearance:none}
   <div id="subs"></div>
 </main>
 
+<main id="budget" hidden>
+  <div class="nav"><h1 data-t>Budget</h1></div>
+  <section class="slip">
+    <div id="left" class="num big"></div>
+    <div id="leftSub" class="sub"></div>
+    <div id="sums"></div>
+  </section>
+  <h2 data-t>Income</h2><div id="incomes"></div>
+  <h2 data-t>Goals</h2>
+  <p class="help" data-t>Give each goal a category. Everything you add in that category counts toward it.</p>
+  <div id="goals"></div>
+</main>
+
 <main id="settings" hidden>
   <div class="nav"><h1 data-t>Settings</h1></div>
   <h2 data-t>Categories</h2><div id="catRows"></div>
@@ -199,7 +218,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 
 <dialog id="sheet" tabindex="-1" aria-labelledby="sheetTitle">
   <div class="top"><button id="cancel" data-t>Cancel</button><strong id="sheetTitle"></strong><button id="save" class="main" data-t>Save</button></div>
-  <input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" data-l="Amount" aria-describedby="err">
+  <input id="amt" class="amt" inputmode="decimal" autocomplete="off" placeholder="0" data-l="Amount" aria-describedby="err">
   <div id="err" class="err" role="alert"></div>
   <div id="noteRow" class="two">
     <input id="note" class="field" maxlength="80" autocomplete="off">
@@ -207,11 +226,41 @@ input[type=date]{-webkit-appearance:none;appearance:none}
   </div>
   <div id="dateLab" class="lab"></div>
   <div id="dateRow" class="two"><input id="date" class="field" type="date" data-l="Date"></div>
+  <div id="endBox">
+    <div id="endLab" class="lab" data-t>Planning to cancel?</div>
+    <div class="two">
+      <div id="endPick" class="seg" role="group" aria-labelledby="endLab"></div>
+      <input id="end" class="field" type="date" data-l="Cancellation date" aria-describedby="endHint">
+    </div>
+    <div id="endHint" class="lab" data-t>No payments are added from this date on. Remember to cancel with the company too.</div>
+  </div>
   <div id="foldLab" class="lab" data-t>Goes to folder</div>
   <div id="fold" class="chips" role="group" aria-labelledby="foldLab"></div>
   <div id="hint" class="lab"></div>
-  <div id="pick" role="group" aria-labelledby="hint"></div>
+  <div id="pick" class="pick" role="group" aria-labelledby="hint"></div>
   <button id="del" class="wide bad" data-t>Delete</button>
+</dialog>
+
+<dialog id="plan" tabindex="-1" aria-labelledby="planTitle">
+  <div class="top"><button id="planCancel" data-t>Cancel</button><strong id="planTitle"></strong><button id="planSave" class="main" data-t>Save</button></div>
+  <input id="planAmt" class="amt" inputmode="decimal" autocomplete="off" placeholder="0" data-l="Amount" aria-describedby="planErr planHint">
+  <div id="planErr" class="err" role="alert"></div>
+  <div id="planHint" class="lab"></div>
+  <div class="two">
+    <input id="planName" class="field" maxlength="80" autocomplete="off" data-l="Name">
+    <select id="planEvery" data-l="Repeats"></select>
+  </div>
+  <div id="planFromLab" class="lab"></div>
+  <div class="two"><input id="planFrom" class="field" type="date" aria-labelledby="planFromLab"></div>
+  <div id="goalBox">
+    <div id="planSavedLab" class="lab" data-t>Already saved (optional)</div>
+    <div class="two"><input id="planSaved" class="field" inputmode="decimal" autocomplete="off" placeholder="0" aria-labelledby="planSavedLab"></div>
+    <div id="planByLab" class="lab" data-t>Reach it by (optional)</div>
+    <div class="two"><input id="planBy" class="field" type="date" aria-labelledby="planByLab"></div>
+    <div id="planPickLab" class="lab" data-t>Which category counts toward it?</div>
+    <div id="planPick" class="pick" role="group" aria-labelledby="planPickLab"></div>
+  </div>
+  <button id="planDel" class="wide bad" data-t>Delete</button>
 </dialog>
 
 <dialog id="edit" tabindex="-1" aria-labelledby="editTitle">
@@ -239,10 +288,11 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 const $ = id => document.getElementById(id);
 const KEY = 'expenses2', OLD = 'expenses';
 const PERIODS = {week:'Week', month:'Month'}, CHARTS = {bars:'Bars', pie:'Pie', days:'Daily', trend:'Trend'}, SORTS = {due:'Next payment', cost:'Highest cost', name:'Name'}, LOOKS = {indigo:'Indigo', grape:'Grape', mono:'Mono'}, LANGS = {auto:'Auto', en:'English', tr:'Türkçe'}, THEMES = {auto:'Auto', light:'Light', dark:'Dark'};
-const TABS = {home:'Spending', fixed:'Fixed costs', settings:'Settings'};
-const ICONS = {home:'M5 20v-8M12 20V4M19 20v-5', fixed:'M4 10a8 8 0 0 1 14-4l2 2M20 3v5h-5M20 14a8 8 0 0 1-14 4l-2-2M4 21v-5h5', settings:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6M8 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};
+const TABS = {home:'Spending', fixed:'Fixed costs', budget:'Budget', settings:'Settings'};
+const ICONS = {home:'M5 20v-8M12 20V4M19 20v-5', fixed:'M4 10a8 8 0 0 1 14-4l2 2M20 3v5h-5M20 14a8 8 0 0 1-14 4l-2-2M4 21v-5h5', budget:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 12h.01', settings:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6M8 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};
 const HUES = ['Blue', 'Orange', 'Teal', 'Yellow', 'Pink', 'Green', 'Purple', 'Red', 'Grey'];
 const EVERY = {week:'Weekly', month:'Monthly', year:'Yearly'};
+const REPEATS = {...EVERY, once:'One time'};
 const EMOJI = '🛒 🍔 ☕ 🍕 🍺 🍎 🍰 🚌 🚗 ⛽ 🚕 🚲 ✈️ 🏨 🏠 🛋️ 🔧 🧹 🧾 💡 💧 🔥 📱 📶 💻 📺 🎵 🎮 🎬 🎟️ 📚 🎓 ✏️ 🖨️ 🏫 💼 📈 🏦 💳 💰 🛍️ 👕 👟 💄 💇 💍 🎁 💊 🏥 🦷 👓 🏋️ ⚽ 🏊 🧘 🐶 🐱 👶 👪 ❤️ 🎉 🌱 🌍 🏖️ 📷 🎨 🎸 🚬 🍽️ 📦 ⭐ 🙂'.split(' ');
 
 // ---------- Language: the English text is the key, so anything untranslated still reads sensibly ----------
@@ -278,6 +328,20 @@ const TR = {
   'Today':'Bugün', 'fixed':'sabit', 'Nothing here yet. Tap + when you spend something.':'Henüz bir şey yok. Harcama yapınca + düğmesine dokun.',
   'a month on average, or {0} a year':'aylık ortalama, yılda {0}', 'next {0}':'sıradaki {0}', 'Week of {0}':'{0} haftası', 'Everything else':'Geri kalanlar',
   'Rent, phone, Spotify: tap + to enter each one once. The app then adds every payment to your spending on its due date.':'Kira, telefon, Spotify: + düğmesine dokunup her birini bir kez gir. Uygulama her ödemeyi günü gelince harcamalarına ekler.',
+  'Budget':'Bütçe', 'Income':'Gelir', 'Goals':'Hedefler', 'Repeats':'Tekrar', 'One time':'Tek seferlik', '+ Add income':'+ Gelir ekle', '+ Add goal':'+ Hedef ekle',
+  'Give each goal a category. Everything you add in that category counts toward it.':'Her hedefe bir kategori ver. O kategoriye eklediğin her şey hedefe sayılır.',
+  'New income':'Yeni gelir', 'Edit income':'Geliri düzenle', 'New goal':'Yeni hedef', 'Edit goal':'Hedefi düzenle',
+  'No income? Enter 0.':'Gelirin yok mu? 0 yaz.', 'How much do you want to save?':'Ne kadar biriktirmek istiyorsun?', 'Name, like Salary':'Ad, örn. Maaş', 'Name, like Holiday':'Ad, örn. Tatil',
+  'First received on':'İlk alındığı tarih', 'Count expenses from':'Şu tarihten itibaren say', 'Already saved (optional)':'Şimdiye kadar biriken (isteğe bağlı)', 'Reach it by (optional)':'Hedef tarihi (isteğe bağlı)', 'Which category counts toward it?':'Hangi kategori hedefe sayılsın?',
+  'Enter an amount, or 0 if you have no income.':'Bir tutar yaz, gelirin yoksa 0 yaz.', 'Enter what you already saved, or leave it empty.':'Şimdiye kadar biriken tutarı yaz ya da boş bırak.', 'Pick a target date after today.':'Bugünden sonra bir hedef tarihi seç.', 'Pick a category for this goal.':'Bu hedef için bir kategori seç.',
+  'Income deleted':'Gelir silindi', 'Goal deleted. Its expenses stay.':'Hedef silindi. Harcamaları kalır.',
+  'left this month':'bu ay kalan', 'more going out than coming in this month':'bu ay giden, gelenden fazla', 'Add your income below to see what is left this month.':'Bu ay ne kaldığını görmek için aşağıya gelirini ekle.',
+  'Income this month':'Bu ayki gelir', 'Spent so far':'Şimdiye kadar harcanan', 'Fixed costs still to come':'Ödenecek sabit giderler',
+  '{0} of {1}':'{0} / {1}', '{0} to go':'{0} kaldı', 'Reached 🎉':'Hedefe ulaştın 🎉', '{0} a month to reach it by {1}':'{1} tarihine kadar ayda {0}', 'target date {0} has passed':'hedef tarihi geçti: {0}', 'choose a category':'kategori seç',
+  'Planning to cancel?':'İptal etmeyi düşünüyor musun?', 'Yes':'Evet', 'No':'Hayır', 'Cancellation date':'İptal tarihi', 'No payments are added from this date on. Remember to cancel with the company too.':'Bu tarihten itibaren ödeme eklenmez. Aboneliği şirketten de iptal etmeyi unutma.',
+  'Pick a cancellation date.':'Bir iptal tarihi seç.', 'The cancellation date must be after the first payment.':'İptal tarihi ilk ödemeden sonra olmalı.', 'cancels {0}':'iptal: {0}', 'cancelled {0}':'iptal edildi: {0}',
+  'a month on average now, {0} over the next 12 months':'şu anki aylık ortalama, önümüzdeki 12 ayda {0}',
+  'Expected from fixed costs':'Sabit giderlerden beklenen', 'Expected: fixed costs and expenses already entered':'Beklenen: sabit giderler ve şimdiden girilen harcamalar', 'expected':'beklenen', 'No payments expected here.':'Burada beklenen ödeme yok.',
   'Next payment':'Sonraki ödeme', 'Highest cost':'En pahalı', 'Sort by':'Sırala', 'All categories':'Tüm kategoriler', 'about {0} a month':'ayda yaklaşık {0}', 'No fixed costs match these filters.':'Bu filtrelere uyan sabit gider yok.',
   'Spending per day':'Günlük harcama', 'Spending per week':'Haftalık harcama', 'Spending per month':'Aylık harcama', '{0}. {1}. Use the arrow keys to read others.':'{0}. {1}. Diğerleri için ok tuşlarını kullan.', 'Pie chart of spending by category, listed below':'Kategorilere göre harcama pastası, liste aşağıda',
   'date,amount,category,folder,note':'tarih,tutar,kategori,klasör,not',
@@ -330,12 +394,15 @@ const step = (a, p, n) => p === 'week' ? plus(a, 7 * n) : plusMonths(a, n);
 
 // ---------- Saved state ----------
 // items: [date, amount in hundredths, category id, note, folder id, 1 if posted by a fixed cost]
-// subs:  {id, name, amt, cat, folder, every, from, n}; payment number n is the next one due
+// subs:  {id, name, amt, cat, folder, every, from, n, end}; payment number n is the next one due,
+//        and the optional end is the cancellation date: nothing is paid on or after it
+// incomes: {id, name, amt, every, from}; amt may be 0 and every may also be 'once'
+// goals:   {id, name, amt, cat, from, saved, by}; expenses in cat since from count toward it, on top of saved
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const fresh = () => ({
   cats: [['groceries','🛒','Groceries'],['eating','🍔','Eating out'],['transport','🚌','Transport'],['home','🏠','Home'],['bills','🧾','Bills'],['shopping','🛍️','Shopping'],['health','💊','Health'],['fun','🎬','Fun'],['other','📦','Other']].map(([id, icon, name], color) => ({id, icon, name, color})),
   folders: [{id:'personal', icon:'🙂', name:'Personal', color:0}, {id:'college', icon:'🎓', name:'College', color:1}],
-  items: [], subs: [], folder: 'all', last: 'personal', period: 'month', chart: 'bars', theme: 'auto', look: 'indigo', sort: 'due', lang: 'auto', cur: ''
+  items: [], subs: [], incomes: [], goals: [], folder: 'all', last: 'personal', period: 'month', chart: 'bars', theme: 'auto', look: 'indigo', sort: 'due', lang: 'auto', cur: ''
 });
 
 const okAmt = n => Number.isInteger(n) && n > 0 && n <= 1e12;
@@ -353,7 +420,12 @@ function clean(r) {
   const cat = c => C.has(c) ? c : 'other', fol = f => F.has(f) ? f : f0;
   s.items = r.items.filter(e => Array.isArray(e) && validDate(e[0]) && okAmt(e[1])).map(e => { const o = [e[0], e[1], cat(e[2]), text(e[3], 80), fol(e[4])]; if (e[5]) o.push(1); return o; });
   s.subs = (Array.isArray(r.subs) ? r.subs : []).filter(x => x && validDate(x.from) && okAmt(x.amt) && Object.hasOwn(EVERY, x.every))
-    .map(x => ({id:text(x.id, 40) || newId(), name:text(x.name, 80) || 'Fixed cost', amt:x.amt, cat:cat(x.cat), folder:fol(x.folder), every:x.every, from:x.from, n:Number.isInteger(x.n) && x.n >= 0 ? x.n : 0}));
+    .map(x => ({id:text(x.id, 40) || newId(), name:text(x.name, 80) || 'Fixed cost', amt:x.amt, cat:cat(x.cat), folder:fol(x.folder), every:x.every, from:x.from, n:Number.isInteger(x.n) && x.n >= 0 ? x.n : 0, ...(validDate(x.end) && {end:x.end})}));
+  const zeroOk = n => n === 0 || okAmt(n);
+  s.incomes = (Array.isArray(r.incomes) ? r.incomes : []).filter(x => x && validDate(x.from) && zeroOk(x.amt) && Object.hasOwn(REPEATS, x.every))
+    .map(x => ({id:text(x.id, 40) || newId(), name:text(x.name, 80) || 'Income', amt:x.amt, every:x.every, from:x.from}));
+  s.goals = (Array.isArray(r.goals) ? r.goals : []).filter(x => x && validDate(x.from) && okAmt(x.amt))
+    .map(x => ({id:text(x.id, 40) || newId(), name:text(x.name, 80) || 'Goal', amt:x.amt, cat:C.has(x.cat) ? x.cat : '', from:x.from, saved:zeroOk(x.saved) ? x.saved : 0, by:validDate(x.by) ? x.by : ''}));
   s.folder = F.has(r.folder) ? r.folder : 'all';
   s.last = fol(r.last);
   if (Object.hasOwn(PERIODS, r.period)) s.period = r.period;
@@ -396,10 +468,19 @@ function commit(change, message) {
 }
 
 const due = (s, n = s.n) => s.every === 'week' ? plus(s.from, 7 * n) : plusMonths(s.from, n * (s.every === 'year' ? 12 : 1));
+const alive = (s, n = s.n) => !s.end || due(s, n) < s.end;
+// Payments still to come between two dates. They are worked out for display and never saved as spending.
+function planned(a, b, everywhere) {
+  const out = [];
+  for (const s of S.subs) if (everywhere || S.folder === 'all' || s.folder === S.folder)
+    for (let n = s.n; alive(s, n) && due(s, n) <= b; n++) if (due(s, n) >= a) out.push([due(s, n), s.amt, s.cat, s.name, s.folder, 1, s]);
+  return out;
+}
+// A cancelled cost still moves on to its next date, so resuming it later does not add the months in between.
 function postDue() {
   const now = today();
   let any = false;
-  for (const s of S.subs) while (due(s) <= now) { S.items.push([due(s), s.amt, s.cat, s.name, s.folder, 1]); s.n++; any = true; }
+  for (const s of S.subs) while (due(s) <= now) { if (alive(s)) S.items.push([due(s), s.amt, s.cat, s.name, s.folder, 1]); s.n++; any = true; }
   return any;
 }
 
@@ -481,10 +562,12 @@ function render() {
     return b;
   }));
   for (const k in TABS) $(k).hidden = k !== tab;
-  $('folders').hidden = tab === 'settings';
+  $('folders').hidden = tab === 'settings' || tab === 'budget';
+  $('add').hidden = tab === 'budget'; // that screen has its own two add buttons
   $('add').setAttribute('aria-label', t(tab === 'fixed' ? 'Add fixed cost' : 'Add expense'));
   opened = null;
   if (tab === 'settings') return renderSettings();
+  if (tab === 'budget') return renderBudget();
   choices($('folders'), [['all', 'All'], ...S.folders.map(f => [f.id, f.icon + ' ' + label(f)]), ['+', '+ New']], S.folder, k => {
     if (k === '+') return openEdit('folders', null, id => { S.folder = S.last = id; });
     commit(() => { S.folder = k; if (k !== 'all') S.last = k; });
@@ -493,18 +576,20 @@ function render() {
 }
 
 function renderHome() {
-  const p = S.period, now = today(), [a, b] = range(at, p), live = a <= now && now <= b;
+  const p = S.period, now = today(), [a, b] = range(at, p), live = a <= now && now <= b, ahead = a > now;
   const mine = S.folder === 'all' ? S.items : S.items.filter(e => e[4] === S.folder);
   const within = (x, y) => mine.filter(e => e[0] >= x && e[0] <= y);
-  const list = within(a, b).sort((x, y) => x[0] < y[0] ? 1 : x[0] > y[0] ? -1 : 0), total = sum(list);
+  // The past reads newest first; a month ahead reads like a calendar.
+  const way = ahead ? -1 : 1, plan = ahead ? planned(a, b) : [];
+  const list = [...within(a, b), ...plan].sort((x, y) => x[0] < y[0] ? way : x[0] > y[0] ? -way : 0), total = sum(list);
 
   $('title').textContent = p === 'month' ? say(a, {month:'long', year:'numeric'}) : new Intl.DateTimeFormat(LOCALE, {day:'numeric', month:'short', ...(a.slice(0, 4) !== now.slice(0, 4) && {year:'numeric'})}).formatRange(local(a), local(b));
-  $('next').disabled = b >= now;
+  $('next').disabled = step(a, p, 1) > plusMonths(now, 12);
   $('prev').onclick = () => { at = step(a, p, -1); render(); };
   $('next').onclick = () => { at = step(a, p, 1); render(); };
   choices($('period'), Object.entries(PERIODS), p, k => {
     // Opening the other period keeps the user near where they were looking.
-    at = live ? now : b < now ? b : now;
+    at = live ? now : b < now ? b : a;
     commit(() => { S.period = k; });
   });
 
@@ -513,11 +598,11 @@ function renderHome() {
   const old = within(pa, cut < pb ? cut : pb), diff = total - sum(old);
   const versus = t(live ? 'this time last ' + p : 'the ' + p + ' before');
   $('total').textContent = money(total);
-  $('cmp').textContent = !old.length ? t(live ? 'Spent this ' + p : 'Spent in total') : diff ? sentence(diff > 0 ? '{0} more than {1}' : '{0} less than {1}', money(Math.abs(diff)), versus) : sentence('Same as {0}', versus);
+  $('cmp').textContent = ahead ? t(list.length > plan.length ? 'Expected: fixed costs and expenses already entered' : 'Expected from fixed costs') : !old.length ? t(live ? 'Spent this ' + p : 'Spent in total') : diff ? sentence(diff > 0 ? '{0} more than {1}' : '{0} less than {1}', money(Math.abs(diff)), versus) : sentence('Same as {0}', versus);
 
-  $('charts').hidden = !list.length;
+  $('charts').hidden = ahead || !list.length;
   $('receipt').onclick = () => give(receipt(list, total, $('title').textContent), 'receipt-' + a + '.pdf', 'application/pdf');
-  if (list.length) {
+  if (list.length && !ahead) {
     choices($('chart'), Object.entries(CHARTS), S.chart, k => commit(() => { S.chart = k; }));
     const draw = {
       bars: () => bars(byCat(list), total),
@@ -541,7 +626,7 @@ function renderHome() {
     };
     $('plot').replaceChildren(draw[S.chart]());
   }
-  $('says').replaceChildren(...comments(list, old, total, p, live, a, b, versus).map(s => el('li', '', s)));
+  $('says').replaceChildren(...(ahead ? [] : comments(list, old, total, p, live, a, b, versus)).map(s => el('li', '', s)));
 
   const out = document.createDocumentFragment(), wide = S.folder === 'all' && S.folders.length > 1;
   for (let i = 0; i < list.length;) {
@@ -551,15 +636,16 @@ function renderHome() {
     const box = el('section');
     for (const e of rows.reverse()) {
       const c = cat(e[2]), text = el('span', '', e[3] || label(c));
-      const more = [e[3] && label(c), wide && label(folder(e[4])), e[5] && t('fixed')].filter(Boolean).join(' · ');
+      const more = [e[3] && label(c), wide && label(folder(e[4])), e[5] && t('fixed'), e[6] && t('expected')].filter(Boolean).join(' · ');
       if (more) text.append(el('small', 'under', more));
       const row = el('button', 'row', avatar(c), text, el('span', 'num', money(e[1])));
+      if (e[6]) { row.classList.add('plan'); row.onclick = () => openSheet('sub', e[6]); box.append(row); continue; }
       row.onclick = () => openSheet('item', e);
       box.append(swipe(row, () => erase('item', e)));
     }
     out.append(box);
   }
-  if (!list.length) out.append(el('p', 'empty', t('Nothing here yet. Tap + when you spend something.')));
+  if (!list.length) out.append(el('p', 'empty', t(ahead ? 'No payments expected here.' : 'Nothing here yet. Tap + when you spend something.')));
   $('list').replaceChildren(out);
 }
 
@@ -645,14 +731,14 @@ function comments(list, old, total, p, live, a, b, versus) {
   }
   if (live) {
     const subs = S.subs.filter(s => S.folder === 'all' || s.folder === S.folder);
-    for (const s of subs) if (due(s) <= plus(now, 7)) soon.push(s);
+    for (const s of subs) if (alive(s) && due(s) <= plus(now, 7)) soon.push(s);
     soon.sort((x, y) => due(x) < due(y) ? -1 : 1);
     if (soon.length) out.push(t('{0} renews {1}: {2}.', soon[0].name, due(soon[0]) === plus(now, 1) ? t('tomorrow') : say(due(soon[0]), {weekday:'long', day:'numeric', month:'short'}), money(soon[0].amt)));
     const gone = between(a, now) + 1, days = between(a, b) + 1;
     if (p === 'month' && gone >= 7 && days - gone >= 3) {
       const fixed = sum(list.filter(e => e[5]));
       let end = fixed + (total - fixed) / gone * days;
-      for (const s of subs) for (let n = s.n; due(s, n) <= b; n++) end += s.amt;
+      for (const s of subs) for (let n = s.n; alive(s, n) && due(s, n) <= b; n++) end += s.amt;
       if (total) out.push(t('At this pace, the month will end near {0}.', money(Math.round(end / 100) * 100)));
     }
   }
@@ -680,16 +766,123 @@ function renderFixed() {
   $('subSort').value = S.sort;
   const byDue = (x, y) => due(x) < due(y) ? -1 : due(x) > due(y) ? 1 : 0;
   const order = {due:byDue, cost:(x, y) => perYear(y) - perYear(x) || byDue(x, y), name:(x, y) => x.name.localeCompare(y.name, LOCALE) || byDue(x, y)};
-  const subs = mine.filter(s => (subEvery === 'all' || s.every === subEvery) && (subCat === 'all' || s.cat === subCat)).sort(order[S.sort]);
-  const year = subs.reduce((n, s) => n + perYear(s), 0);
+  const subs = mine.filter(s => (subEvery === 'all' || s.every === subEvery) && (subCat === 'all' || s.cat === subCat)).sort((x, y) => alive(y) - alive(x) || order[S.sort](x, y));
+  const on = subs.filter(s => alive(s)), year = on.reduce((n, s) => n + perYear(s), 0), until = plusMonths(today(), 12);
+  // A cost with a cancellation date counts only the payments it has left.
+  const left = s => { let v = 0; for (let n = s.n; alive(s, n) && due(s, n) <= until; n++) v += s.amt; return v; };
+  const day = d => say(d, {day:'numeric', month:'short', ...(d.slice(0, 4) !== today().slice(0, 4) && {year:'numeric'})});
   $('perMonth').textContent = money(Math.round(year / 12));
-  $('perYear').textContent = t('a month on average, or {0} a year', money(year));
+  $('perYear').textContent = on.some(s => s.end) ? t('a month on average now, {0} over the next 12 months', money(on.reduce((n, s) => n + (s.end ? left(s) : perYear(s)), 0)))
+    : t('a month on average, or {0} a year', money(year));
   const wide = S.folder === 'all' && S.folders.length > 1;
   $('subs').replaceChildren(...subs.length ? subs.map(s => {
-    const row = el('button', 'row', avatar(cat(s.cat)), el('span', '', s.name, el('small', 'under', t(EVERY[s.every]) + ' · ' + t('next {0}', say(due(s), {day:'numeric', month:'short', ...(due(s).slice(0, 4) !== today().slice(0, 4) && {year:'numeric'})})) + (S.sort === 'cost' && s.every !== 'month' ? ' · ' + t('about {0} a month', money(Math.round(perYear(s) / 12))) : '') + (wide ? ' · ' + label(folder(s.folder)) : ''))), el('span', 'num', money(s.amt)));
+    const row = el('button', 'row', avatar(cat(s.cat)), el('span', '', s.name, el('small', 'under', t(EVERY[s.every]) + (alive(s) ? ' · ' + t('next {0}', day(due(s))) : '') + (s.end ? ' · ' + t(s.end > today() ? 'cancels {0}' : 'cancelled {0}', day(s.end)) : '') + (S.sort === 'cost' && s.every !== 'month' ? ' · ' + t('about {0} a month', money(Math.round(perYear(s) / 12))) : '') + (wide ? ' · ' + label(folder(s.folder)) : ''))), el('span', 'num', money(s.amt)));
+    row.classList.toggle('over', !alive(s));
     row.onclick = () => openSheet('sub', s);
     return swipe(row, () => erase('sub', s));
   }) : [el('p', 'empty', t(mine.length ? 'No fixed costs match these filters.' : 'Rent, phone, Spotify: tap + to enter each one once. The app then adds every payment to your spending on its due date.'))]);
+}
+
+// ---------- Budget: this month across every folder, and goals ----------
+function incomeIn(a, b) {
+  let v = 0;
+  for (const s of S.incomes) for (let n = 0; due(s, n) <= b; n++) {
+    if (due(s, n) >= a) v += s.amt;
+    if (s.every === 'once') break;
+  }
+  return v;
+}
+const reached = g => g.saved + (g.cat ? sum(S.items.filter(e => e[2] === g.cat && e[0] >= g.from && e[0] <= today())) : 0);
+function renderBudget() {
+  const now = today(), [a, b] = range(now, 'month');
+  const day = d => say(d, {day:'numeric', month:'short', ...(d.slice(0, 4) !== now.slice(0, 4) && {year:'numeric'})});
+  const come = incomeIn(a, b), spent = sum(S.items.filter(e => e[0] >= a && e[0] <= b)), soon = sum(planned(a, b, true)), left = come - spent - soon;
+  const known = S.incomes.length > 0;
+  $('left').hidden = $('sums').hidden = !known;
+  $('left').textContent = money(left);
+  $('leftSub').textContent = t(!known ? 'Add your income below to see what is left this month.' : left < 0 ? 'more going out than coming in this month' : 'left this month');
+  $('sums').replaceChildren(...[['Income this month', come], ['Spent so far', -spent], ['Fixed costs still to come', -soon]].map(([k, v]) => el('div', '', el('span', '', t(k)), el('span', 'num', money(v || 0)))));
+
+  const addIncome = el('button', 'row new', t('+ Add income'));
+  addIncome.onclick = () => openPlan('incomes', null);
+  $('incomes').replaceChildren(...S.incomes.map(s => {
+    let n = 0;
+    while (s.every !== 'once' && due(s, n) < now) n++;
+    const row = el('button', 'row', avatar({icon:'💰', color:5}), el('span', '', s.name, el('small', 'under', t(REPEATS[s.every]) + ' · ' + (s.every === 'once' ? day(s.from) : t('next {0}', day(due(s, n)))))), el('span', 'num', money(s.amt)));
+    row.onclick = () => openPlan('incomes', s);
+    return swipe(row, () => erasePlan('incomes', s));
+  }), addIncome);
+
+  const addGoal = el('button', 'row new', t('+ Add goal'));
+  addGoal.onclick = () => openPlan('goals', null);
+  $('goals').replaceChildren(...S.goals.map(g => {
+    const have = reached(g), rest = g.amt - have, fill = el('i'), bar = el('span', 'bar', fill);
+    fill.style.width = Math.min(100, have / g.amt * 100) + '%';
+    const months = g.by ? Math.max(1, Math.ceil(between(now, g.by) / 30.44)) : 0;
+    const words = [t('{0} of {1}', money(have), money(g.amt)), rest <= 0 ? t('Reached 🎉') : t('{0} to go', money(rest)),
+      rest > 0 && g.by && (g.by > now ? t('{0} a month to reach it by {1}', money(Math.ceil(rest / months)), day(g.by)) : t('target date {0} has passed', day(g.by))),
+      g.cat ? label(cat(g.cat)) : t('choose a category')].filter(Boolean).join(' · ');
+    const row = el('button', 'row', avatar(g.cat ? cat(g.cat) : {icon:'🎯', color:8}), el('span', '', g.name, el('small', 'under', words), bar), el('span', 'num', have ? pct(have, g.amt) : pct(0, 1)));
+    row.onclick = () => openPlan('goals', g);
+    return swipe(row, () => erasePlan('goals', g));
+  }), addGoal);
+}
+
+let planKind, planItem, planCat;
+function openPlan(k, x) {
+  const goal = k === 'goals';
+  planKind = k; planItem = x; planCat = x?.cat || '';
+  $('planTitle').textContent = t((x ? 'Edit ' : 'New ') + (goal ? 'goal' : 'income'));
+  $('planAmt').value = x ? plain(x.amt) : '';
+  $('planHint').textContent = t(goal ? 'How much do you want to save?' : 'No income? Enter 0.');
+  $('planName').value = x ? x.name : '';
+  $('planName').placeholder = t(goal ? 'Name, like Holiday' : 'Name, like Salary');
+  $('planEvery').hidden = goal;
+  $('planEvery').replaceChildren(...Object.entries(REPEATS).map(([k, v]) => new Option(t(v), k)));
+  $('planEvery').value = x?.every || 'month';
+  $('planFromLab').textContent = t(goal ? 'Count expenses from' : 'First received on');
+  $('planFrom').value = x ? x.from : today();
+  $('goalBox').hidden = !goal;
+  $('planSaved').value = x?.saved ? plain(x.saved) : '';
+  $('planBy').value = x?.by || '';
+  $('planErr').textContent = '';
+  $('planDel').hidden = !x;
+  drawPlanPick();
+  $('plan').showModal();
+  $('plan').scrollTop = 0;
+  $(x ? 'plan' : 'planAmt').focus();
+}
+function drawPlanPick() {
+  const add = el('button', '', avatar({icon:'+', color:8}), t('New'));
+  add.onclick = () => openEdit('cats', null, id => { planCat = id; });
+  // One category feeds one goal, so the same money is never counted twice.
+  const taken = new Set(S.goals.filter(g => g !== planItem).map(g => g.cat));
+  $('planPick').replaceChildren(...S.cats.filter(c => !taken.has(c.id)).map(c => {
+    const b = el('button', '', avatar(c), label(c));
+    b.setAttribute('aria-pressed', c.id === planCat);
+    b.onclick = () => { planCat = c.id; drawPlanPick(); };
+    return b;
+  }), add);
+}
+// parseAmount returns 0 for nonsense too, so a real zero is recognised here.
+const isZero = s => /^0+([.,]0{0,2})?$/.test(s.trim());
+$('planSave').onclick = () => {
+  const goal = planKind === 'goals', raw = $('planAmt').value, amt = parseAmount(raw), name = $('planName').value.trim(), from = $('planFrom').value;
+  const had = $('planSaved').value.trim(), saved = parseAmount(had), by = $('planBy').value;
+  const bad = !amt && (goal || !isZero(raw)) ? ['planAmt', goal ? 'Enter an amount, like 12.50' : 'Enter an amount, or 0 if you have no income.']
+    : !name && (goal || amt) ? ['planName', 'Give it a name.'] : !validDate(from) ? ['planFrom', 'Pick a date.']
+    : goal && had && !saved && !isZero(had) ? ['planSaved', 'Enter what you already saved, or leave it empty.']
+    : goal && by && by !== planItem?.by && !(validDate(by) && by > today()) ? ['planBy', 'Pick a target date after today.']
+    : goal && !planCat ? ['plan', 'Pick a category for this goal.'] : null;
+  if (bad) { $('planErr').textContent = t(bad[1]); $(bad[0]).focus(); if (bad[0] === 'plan') $('plan').scrollTop = 0; return; }
+  const id = planItem?.id || newId(), list = S[planKind];
+  const x = goal ? {id, name, amt, cat:planCat, from, saved, by} : {id, name:name || t('Income'), amt, every:$('planEvery').value, from};
+  if (commit(() => { if (planItem) S[planKind][list.indexOf(planItem)] = x; else S[planKind].push(x); })) $('plan').close();
+};
+$('planCancel').onclick = () => $('plan').close();
+$('planDel').onclick = () => { $('plan').close(); erasePlan(planKind, planItem); };
+function erasePlan(k, gone) {
+  commit(() => { S[k] = S[k].filter(x => x !== gone); }, t(k === 'goals' ? 'Goal deleted. Its expenses stay.' : 'Income deleted'));
 }
 
 // ---------- Settings ----------
@@ -770,7 +963,7 @@ function renderSettings() {
 }
 
 // ---------- Add or change an expense or a fixed cost ----------
-let kind, editing, picked, into;
+let kind, editing, picked, into, ending;
 function openSheet(k, e) {
   kind = k; editing = e;
   const sub = k === 'sub', [a, b] = range(at, S.period), now = today();
@@ -785,6 +978,10 @@ function openSheet(k, e) {
   $('dateLab').hidden = $('dateRow').hidden = !sub;
   $('dateLab').textContent = t(e ? 'Next payment' : 'First payment. A past date fills in the payments since.');
   $('date').value = e ? (sub ? due(e) : e[0]) : sub || (a <= now && now <= b) ? now : a;
+  $('endBox').hidden = !sub;
+  $('end').value = sub && e?.end || '';
+  ending = !!$('end').value;
+  drawEnd();
   into = e ? (sub ? e.folder : e[4]) : S.folder === 'all' ? S.last : S.folder;
   $('hint').textContent = t(e || sub ? 'Category' : 'Tap a category to save');
   $('err').textContent = '';
@@ -796,6 +993,20 @@ function openSheet(k, e) {
   $('sheet').scrollTop = 0;
   drawFold();
   $(e ? 'sheet' : 'amt').focus();
+}
+function drawEnd() {
+  choices($('endPick'), [['no', 'No'], ['yes', 'Yes']], ending ? 'yes' : 'no', k => {
+    ending = k === 'yes';
+    // Suggest the first payment that can still be avoided.
+    if (ending && !$('end').value && validDate($('date').value)) {
+      const s = {from:$('date').value, every:$('every').value};
+      let n = editing ? 0 : 1;
+      while (due(s, n) <= today()) n++;
+      $('end').value = due(s, n);
+    }
+    drawEnd();
+  });
+  $('end').hidden = $('endHint').hidden = !ending;
 }
 function drawFold() {
   choices($('fold'), [...S.folders.map(f => [f.id, f.icon + ' ' + label(f)]), ['+', '+ New']], into, k => {
@@ -816,14 +1027,16 @@ function drawPick() {
   }), add);
 }
 function save(c) {
-  const sub = kind === 'sub', amt = parseAmount($('amt').value), date = $('date').value, name = $('note').value.trim(), f = into, now = today();
+  const sub = kind === 'sub', amt = parseAmount($('amt').value), date = $('date').value, name = $('note').value.trim(), f = into, now = today(), end = sub && ending ? $('end').value : '';
   const bad = !amt ? ['amt', 'Enter an amount, like 12.50'] : sub && !name ? ['note', 'Give it a name.'] : !validDate(date) ? ['date', 'Pick a date.']
     : sub && editing && date <= now ? ['date', 'The next payment must be after today.']
-    : sub && date < plusMonths(now, -60) ? ['date', 'Pick a date within the last five years.'] : null;
+    : sub && date < plusMonths(now, -60) ? ['date', 'Pick a date within the last five years.']
+    : sub && ending && !validDate(end) ? ['end', 'Pick a cancellation date.']
+    : end && !editing && end <= date ? ['end', 'The cancellation date must be after the first payment.'] : null;
   if (bad) { $('err').textContent = t(bad[1]); $(bad[0]).focus(); return; }
   const ok = commit(() => {
     if (sub) {
-      const every = $('every').value, s = {id:editing?.id || newId(), name, amt, cat:c, folder:f, every, from:date, n:0};
+      const every = $('every').value, s = {id:editing?.id || newId(), name, amt, cat:c, folder:f, every, from:date, n:0, ...(end && {end})};
       // Unless the schedule changed, keep the original start so month-end dates stay right.
       if (editing && every === editing.every && date === due(editing)) { s.from = editing.from; s.n = editing.n; }
       if (editing) S.subs[S.subs.indexOf(editing)] = s;
@@ -909,6 +1122,7 @@ $('editSave').onclick = () => {
   if (!ok) return;
   $('edit').close();
   if ($('sheet').open) { drawPick(); drawFold(); }
+  if ($('plan').open) drawPlanPick();
 };
 const canDelete = (k, x) => k === 'cats' ? x.id !== 'other' : S.folders.length > 1;
 $('editDel').onclick = () => remove(editKind, editItem);
@@ -919,6 +1133,8 @@ function remove(what, item) {
   const go = to => {
     const target = label(isCat ? cat(to) : folder(to));
     const ok = commit(() => {
+      // A goal keeps the progress it had, but must not start counting everything in Other.
+      if (isCat) for (const g of S.goals) if (g.cat === id) { g.saved = reached(g); g.from = today(); g.cat = ''; }
       S[what] = S[what].filter(x => x.id !== id);
       for (const e of S.items) if (e[at] === id) e[at] = to;
       for (const s of S.subs) if (s[key] === id) s[key] = to;
@@ -944,7 +1160,7 @@ function remove(what, item) {
 $('moveCancel').onclick = () => $('move').close();
 // Tapping the dimmed area beside a form closes it. The press must also start there, so
 // dragging out of a text field does not count.
-for (const d of [$('sheet'), $('edit'), $('move')]) {
+for (const d of [$('sheet'), $('plan'), $('edit'), $('move')]) {
   const beside = e => { const b = d.getBoundingClientRect(); return e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom); };
   let began = false;
   d.addEventListener('pointerdown', e => { began = beside(e); });
@@ -1078,7 +1294,7 @@ async function restore(file) {
   let s = null;
   try { s = clean(JSON.parse(await file.text())); } catch {}
   if (!s) return toast(t('That file is not a backup from this app'));
-  if (S.items.length + S.subs.length && !confirm(t('Replace everything here with this backup of {0} expenses?', s.items.length))) return;
+  if (S.items.length + S.subs.length + S.incomes.length + S.goals.length && !confirm(t('Replace everything here with this backup of {0} expenses?', s.items.length))) return;
   commit(() => { S = s; postDue(); setMoney(); }, t('Backup restored'));
 }
 $('export').onclick = () => give(JSON.stringify(S), 'expenses-backup-' + today() + '.json', 'application/json');
